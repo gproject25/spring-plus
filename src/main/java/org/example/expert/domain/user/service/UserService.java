@@ -25,18 +25,19 @@ public class UserService {
 
     @Transactional
     public void changePassword(long userId, UserChangePasswordRequest userChangePasswordRequest) {
-        validateNewPassword(userChangePasswordRequest);
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new InvalidRequestException("User not found"));
 
-        if (passwordEncoder.matches(userChangePasswordRequest.getNewPassword(), user.getPassword())) {
-            throw new InvalidRequestException("새 비밀번호는 기존 비밀번호와 같을 수 없습니다.");
-        }
+		if (!passwordEncoder.matches(userChangePasswordRequest.getOldPassword(), user.getPassword())) {
+			throw new InvalidRequestException("잘못된 비밀번호입니다.");
+		}
 
-        if (!passwordEncoder.matches(userChangePasswordRequest.getOldPassword(), user.getPassword())) {
-            throw new InvalidRequestException("잘못된 비밀번호입니다.");
-        }
+		validateNewPassword(userChangePasswordRequest);
+
+		if (passwordEncoder.matches(userChangePasswordRequest.getNewPassword(), user.getPassword())) {
+			throw new InvalidRequestException("새 비밀번호는 기존 비밀번호와 같을 수 없습니다.");
+		}
 
         user.changePassword(passwordEncoder.encode(userChangePasswordRequest.getNewPassword()));
     }
