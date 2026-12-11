@@ -42,15 +42,15 @@ public class InitData {
 
 		List<User> users = new ArrayList<>();
 
-		users.add(new User("admin@gmail.com", passwordEncoder.encode("Admin1234@"), UserRole.ADMIN));
+		users.add(new User("관리자", "admin@gmail.com", passwordEncoder.encode("Admin1234@"), UserRole.ADMIN));
 
-		users.add(new User("alice@gmail.com", passwordEncoder.encode("User1234@"), UserRole.USER));
-		users.add(new User("bob@naver.com", passwordEncoder.encode("User1234@"), UserRole.USER));
-		users.add(new User("charlie@gmail.com", passwordEncoder.encode("User1234@"), UserRole.USER));
-		users.add(new User("kim@naver.com", passwordEncoder.encode("User1234@"), UserRole.USER));
-		users.add(new User("sammy@gmail.com", passwordEncoder.encode("User1234@"), UserRole.USER));
-		users.add(new User("dan@gmail.com", passwordEncoder.encode("User1234@"), UserRole.USER));
-		users.add(new User("park@naver.com", passwordEncoder.encode("User1234@"), UserRole.USER));
+		users.add(new User("엘리스","alice@gmail.com", passwordEncoder.encode("User1234@"), UserRole.USER));
+		users.add(new User("밥", "bob@naver.com", passwordEncoder.encode("User1234@"), UserRole.USER));
+		users.add(new User("찰리", "charlie@gmail.com", passwordEncoder.encode("User1234@"), UserRole.USER));
+		users.add(new User("김르타","kim@naver.com", passwordEncoder.encode("User1234@"), UserRole.USER));
+		users.add(new User("쌔미", "sammy@gmail.com", passwordEncoder.encode("User1234@"), UserRole.USER));
+		users.add(new User("댄", "dan@gmail.com", passwordEncoder.encode("User1234@"), UserRole.USER));
+		users.add(new User("박유저", "park@naver.com", passwordEncoder.encode("User1234@"), UserRole.USER));
 
 		userRepository.saveAll(users);
 
