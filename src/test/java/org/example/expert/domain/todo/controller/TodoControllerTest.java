@@ -1,17 +1,17 @@
 package org.example.expert.domain.todo.controller;
 
 import org.example.expert.domain.common.dto.AuthUser;
-import org.example.expert.domain.common.exception.InvalidRequestException;
 import org.example.expert.domain.todo.dto.response.TodoResponse;
 import org.example.expert.domain.todo.service.TodoService;
 import org.example.expert.domain.user.dto.response.UserResponse;
 import org.example.expert.domain.user.entity.User;
 import org.example.expert.domain.user.enums.UserRole;
+import org.example.expert.global.exception.BusinessException;
+import org.example.expert.global.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
@@ -65,13 +65,12 @@ class TodoControllerTest {
 
         // when
         when(todoService.getTodo(todoId))
-                .thenThrow(new InvalidRequestException("Todo not found"));
+                .thenThrow(new BusinessException(ErrorCode.TODO_NOT_FOUND));
 
         // then
-        mockMvc.perform(get("/todos/{todoId}", todoId))
-			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.status").value(HttpStatus.BAD_REQUEST.name()))
-			.andExpect(jsonPath("$.code").value(HttpStatus.BAD_REQUEST.value()))
-			.andExpect(jsonPath("$.message").value("Todo not found"));
+		mockMvc.perform(get("/todos/{todoId}", todoId))
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("T001"))
+			.andExpect(jsonPath("$.message").value("Todo를 찾을 수 없습니다."));
     }
 }

@@ -6,11 +6,11 @@ import static org.mockito.BDDMockito.*;
 
 import java.util.Optional;
 
-import org.example.expert.domain.common.exception.InvalidRequestException;
 import org.example.expert.domain.user.dto.response.UserResponse;
 import org.example.expert.domain.user.entity.User;
 import org.example.expert.domain.user.enums.UserRole;
 import org.example.expert.domain.user.repository.UserRepository;
+import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.security.PasswordEncoder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -56,9 +56,9 @@ class UserServiceTest {
 		given(userRepository.findById(userId)).willReturn(Optional.empty());
 
 		// when & then
-		InvalidRequestException exception = assertThrows(InvalidRequestException.class,
+		BusinessException exception = assertThrows(BusinessException.class,
 			() -> userService.getUser(userId));
 
-		assertThat(exception.getMessage()).isEqualTo("User not found");
+		assertThat(exception.getMessage()).isEqualTo("회원을 찾을 수 없습니다.");
 	}
 }
