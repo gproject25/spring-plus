@@ -1,7 +1,8 @@
 package org.example.expert.global.client;
 
 import org.example.expert.global.client.dto.WeatherDto;
-import org.example.expert.domain.common.exception.ServerException;
+import org.example.expert.global.exception.BusinessException;
+import org.example.expert.global.exception.ErrorCode;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,9 @@ import java.net.URI;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class WeatherClient {
 
@@ -26,13 +30,15 @@ public class WeatherClient {
         ResponseEntity<WeatherDto[]> responseEntity =
                 restTemplate.getForEntity(buildWeatherApiUri(), WeatherDto[].class);
 
-        if (!HttpStatus.OK.equals(responseEntity.getStatusCode())) {
-            throw new ServerException("날씨 데이터를 가져오는데 실패했습니다. 상태 코드: " + responseEntity.getStatusCode());
-        }
+		if (!HttpStatus.OK.equals(responseEntity.getStatusCode())) {
+			log.error("날씨 API 호출 실패. 상태 코드: {}", responseEntity.getStatusCode());
+			throw new BusinessException(ErrorCode.WEATHER_API_FAILED);
+		}
 
         WeatherDto[] weatherArray = responseEntity.getBody();
         if (weatherArray == null || weatherArray.length == 0) {
-            throw new ServerException("날씨 데이터가 없습니다.");
+			log.warn("날씨 API 응답이 비어 있습니다. body: {}", weatherArray == null ? "null" : "빈 배열");
+			throw new BusinessException(ErrorCode.WEATHER_DATA_EMPTY);
         }
 
         String today = getCurrentDate();
@@ -43,7 +49,8 @@ public class WeatherClient {
             }
         }
 
-        throw new ServerException("오늘에 해당하는 날씨 데이터를 찾을 수 없습니다.");
+		log.warn("오늘({})에 해당하는 날씨 데이터가 없습니다. 응답 데이터 수: {}", today, weatherArray.length);
+        throw new BusinessException(ErrorCode.WEATHER_NOT_FOUND_TODAY);
     }
 
     private URI buildWeatherApiUri() {

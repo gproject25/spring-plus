@@ -32,7 +32,7 @@ public enum ErrorCode {
 	INVALID_PASSWORD(HttpStatus.BAD_REQUEST, "U003", "비밀번호가 일치하지 않습니다."),
 	DUPLICATE_PASSWORD(HttpStatus.CONFLICT, "U004", "새 비밀번호는 기존 비밀번호와 같을 수 없습니다."),
 	CANNOT_CREATE_PASSWORD(HttpStatus.BAD_REQUEST, "U005", "새 비밀번호는 8자 이상이어야 하고, 숫자와 대문자를 포함해야 합니다."),
-	INVALID_USER_ROLE(HttpStatus.BAD_REQUEST, "U006", "유효하지 않은 UserRole입니다."),
+	INVALID_USER_ROLE(HttpStatus.BAD_REQUEST, "U006", "USER 또는 ADMIN만 입력할 수 있습니다."),
 
 
 	// todos
@@ -45,6 +45,11 @@ public enum ErrorCode {
 	CANNOT_ASSIGN_SELF(HttpStatus.BAD_REQUEST, "M004", "일정 작성자는 본인을 담당자로 등록할 수 없습니다."),
 	MANAGER_NOT_FOUND(HttpStatus.NOT_FOUND, "M005", "당담자를 찾을 수 없습니다."),
 	MANAGER_NOT_IN_TODO(HttpStatus.NOT_FOUND, "M006", "해당 일정에 등록된 담당자가 아닙니다."),
+
+	// weather
+	WEATHER_API_FAILED(HttpStatus.BAD_GATEWAY, "W001", "날씨 데이터를 가져오는데 실패했습니다."),
+	WEATHER_DATA_EMPTY(HttpStatus.BAD_GATEWAY, "W002", "날씨 데이터가 없습니다."),
+	WEATHER_NOT_FOUND_TODAY(HttpStatus.BAD_GATEWAY, "W003", "오늘에 해당하는 날씨 데이터를 찾을 수 없습니다.")
 
 	;
 
