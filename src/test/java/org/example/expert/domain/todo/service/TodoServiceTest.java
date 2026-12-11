@@ -3,7 +3,7 @@ package org.example.expert.domain.todo.service;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.BDDMockito.*;
 
-import org.example.expert.domain.common.dto.AuthUser;
+import org.example.expert.global.security.auth.AuthUser;
 import org.example.expert.domain.todo.dto.request.TodoSaveRequest;
 import org.example.expert.domain.todo.dto.response.TodoSaveResponse;
 import org.example.expert.domain.todo.entity.Todo;

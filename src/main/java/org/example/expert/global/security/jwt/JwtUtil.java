@@ -1,4 +1,4 @@
-package org.example.expert.global.security;
+package org.example.expert.global.security.jwt;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

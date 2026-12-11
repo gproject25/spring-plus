@@ -1,8 +1,7 @@
-package org.example.expert.global.security;
+package org.example.expert.global.security.auth;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.example.expert.domain.common.annotation.Auth;
-import org.example.expert.domain.common.dto.AuthUser;
+import org.example.expert.global.annotation.Auth;
 import org.example.expert.domain.user.enums.UserRole;
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;

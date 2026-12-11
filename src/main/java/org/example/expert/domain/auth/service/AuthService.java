@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
-import org.example.expert.global.security.JwtUtil;
+import org.example.expert.global.security.jwt.JwtUtil;
 import org.example.expert.global.security.PasswordEncoder;
 import org.example.expert.domain.auth.dto.request.SigninRequest;
 import org.example.expert.domain.auth.dto.request.SignupRequest;

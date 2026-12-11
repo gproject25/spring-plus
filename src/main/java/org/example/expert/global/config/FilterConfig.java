@@ -2,8 +2,8 @@ package org.example.expert.global.config;
 
 import lombok.RequiredArgsConstructor;
 
-import org.example.expert.global.security.JwtFilter;
-import org.example.expert.global.security.JwtUtil;
+import org.example.expert.global.security.jwt.JwtFilter;
+import org.example.expert.global.security.jwt.JwtUtil;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
