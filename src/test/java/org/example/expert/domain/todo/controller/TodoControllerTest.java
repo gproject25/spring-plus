@@ -13,9 +13,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.LocalDateTime;
 
+import static org.mockito.BDDMockito.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -62,15 +64,20 @@ class TodoControllerTest {
     void todo_단건_조회_시_todo가_존재하지_않아_예외가_발생한다() throws Exception {
         // given
         long todoId = 1L;
+		ErrorCode errorCode = ErrorCode.TODO_NOT_FOUND;
 
-        // when
-        when(todoService.getTodo(todoId))
-                .thenThrow(new BusinessException(ErrorCode.TODO_NOT_FOUND));
+		given(todoService.getTodo(todoId))
+			.willThrow(new BusinessException(errorCode));
 
-        // then
-		mockMvc.perform(get("/todos/{todoId}", todoId))
-			.andExpect(status().isNotFound())
-			.andExpect(jsonPath("$.code").value("T001"))
-			.andExpect(jsonPath("$.message").value("Todo를 찾을 수 없습니다."));
+		// when
+		ResultActions result = mockMvc.perform(get("/todos/{todoId}", todoId));
+
+		// then
+		result.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value(errorCode.getCode()))
+			.andExpect(jsonPath("$.message").value(errorCode.getMessage()))
+			.andExpect(jsonPath("$.timestamp").exists());
+
+		verify(todoService).getTodo(todoId);
     }
 }
