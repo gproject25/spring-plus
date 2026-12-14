@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Todo Plus</title>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <style>
+        :root {
+            --bg: #eef1f6;
+            --panel: #ffffff;
+            --soft: #f6f8fc;
+            --border: #e3e7ee;
+            --text: #1f2733;
+            --muted: #8a94a6;
+            --accent: #4f6bed;
+            --accent-dark: #4058d6;
+            --accent-soft: #eef1fd;
+            --danger: #d64545;
+            --danger-soft: #fdeeee;
+            --ok: #2f9e6e;
+            --ok-soft: #e8f6ef;
+            --warn-soft: #fff6e5;
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+        button, input, select, textarea { font: inherit; color: inherit; }
+        .hidden { display: none !important; }
+
+        /* ---------- common controls ---------- */
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fafbfd;
+            outline: none;
+            transition: border-color .15s, background .15s;
+        }
+        textarea { resize: vertical; min-height: 90px; }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); background: #fff; }
+        button {
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background .15s, transform .05s, opacity .15s;
+        }
+        button:active { transform: translateY(1px); }
+        button:disabled { opacity: .45; cursor: default; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+        .btn-ghost { background: var(--accent-soft); color: var(--accent); }
+        .btn-ghost:hover:not(:disabled) { background: #e2e7fc; }
+        .btn-plain { background: transparent; color: var(--muted); }
+        .btn-plain:hover:not(:disabled) { background: var(--soft); color: var(--text); }
+        .btn-danger { background: var(--danger-soft); color: var(--danger); }
+        .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+        .full { width: 100%; }
+        .row { display: flex; gap: 8px; align-items: center; }
+        .stack > * + * { margin-top: 10px; }
+        .label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: .4px;
+            margin-bottom: 6px;
+        }
+        .muted { color: var(--muted); }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--soft);
+            color: var(--muted);
+        }
+        .chip.accent { background: var(--accent-soft); color: var(--accent); }
+        .chip.ok { background: var(--ok-soft); color: var(--ok); }
+        .chip.warn { background: var(--warn-soft); color: #b7791f; }
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+        .avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            display: grid; place-items: center;
+            color: #fff; font-size: 12px; font-weight: 700;
+            flex-shrink: 0;
+        }
+        .empty {
+            padding: 40px 16px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        /* ---------- auth screen ---------- */
+        .auth-screen {
+            min-height: 100%;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+        .auth-card {
+            width: min(400px, 100%);
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(31, 39, 51, .12);
+            border: 0;
+        }
+        .logo { font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+        .logo span { color: var(--accent); }
+        .tabs {
+            display: flex;
+            background: var(--soft);
+            border-radius: 12px;
+            padding: 4px;
+            margin: 20px 0;
+        }
+        .tabs button { flex: 1; background: transparent; color: var(--muted); }
+        .tabs button.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+        /* ---------- app shell ---------- */
+        .app {
+            height: 100%;
+            display: grid;
+            grid-template-columns: 240px 1fr;
+        }
+        .nav {
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 14px;
+        }
+        .nav .logo { font-size: 22px; padding: 0 8px 20px; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 11px 12px;
+            margin-bottom: 4px;
+            background: transparent;
+            color: var(--text);
+            font-weight: 500;
+            text-align: left;
+        }
+        .nav-item:hover { background: var(--soft); }
+        .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+        .nav-item .ico { width: 20px; text-align: center; }
+        .nav-spacer { flex: 1; }
+        .me {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 8px;
+            border-top: 1px solid var(--border);
+            margin-top: 8px;
+        }
+        .me-name { font-weight: 700; }
+        .me-mail { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .main { overflow-y: auto; min-width: 0; }
+        .page { max-width: 1040px; margin: 0 auto; padding: 28px 28px 48px; }
+        .page-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .page-title { font-size: 22px; font-weight: 800; letter-spacing: -.3px; }
+        .page-sub { color: var(--muted); margin-top: 4px; }
+
+        /* ---------- filters ---------- */
+        .filters {
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 16px;
+        }
+        .filters .label { margin-bottom: 4px; }
+
+        /* ---------- todo list ---------- */
+        .todo-list { display: grid; gap: 10px; }
+        .todo-item {
+            padding: 16px 18px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            cursor: pointer;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .todo-item:hover { border-color: #cfd6e4; box-shadow: 0 4px 14px rgba(31,39,51,.06); }
+        .todo-weather {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            background: var(--soft);
+            display: grid; place-items: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        .todo-body { flex: 1; min-width: 0; }
+        .todo-title { font-weight: 700; font-size: 15px; }
+        .todo-contents {
+            color: var(--muted);
+            margin-top: 4px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .todo-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+
+        .pager {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin-top: 18px;
+        }
+        .pager .info { color: var(--muted); margin: 0 8px; }
+
+        /* ---------- stats table ---------- */
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { font-size: 12px; color: var(--muted); font-weight: 700; background: var(--soft); }
+        tr:last-child td { border-bottom: 0; }
+        td.num { font-weight: 700; }
+        .table-wrap { overflow: hidden; }
+
+        /* ---------- drawer (todo detail) ---------- */
+        .overlay {
+            position: fixed; inset: 0;
+            background: rgba(20, 26, 36, .35);
+            display: flex;
+            justify-content: flex-end;
+            z-index: 20;
+        }
+        .drawer {
+            width: min(560px, 100%);
+            height: 100%;
+            background: var(--panel);
+            overflow-y: auto;
+            animation: slide .18s ease-out;
+        }
+        @keyframes slide { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+        .drawer-head {
+            position: sticky; top: 0;
+            background: var(--panel);
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; gap: 12px;
+            z-index: 1;
+        }
+        .drawer-title { font-size: 20px; font-weight: 800; word-break: break-word; }
+        .drawer-section { padding: 18px 24px; border-bottom: 1px solid var(--border); }
+        .section-title {
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: 700; margin-bottom: 12px;
+        }
+        .contents { white-space: pre-wrap; line-height: 1.6; word-break: break-word; }
+        .person {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 0;
+        }
+        .person-info { flex: 1; min-width: 0; }
+        .person-name { font-weight: 600; }
+        .person-sub { font-size: 12px; color: var(--muted); }
+        .comment { display: flex; gap: 10px; padding: 10px 0; }
+        .comment-bubble {
+            background: var(--soft);
+            border-radius: 4px 12px 12px 12px;
+            padding: 10px 12px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+
+        /* ---------- modal (new todo) ---------- */
+        .modal-wrap {
+            position: fixed; inset: 0;
+            background: rgba(20, 26, 36, .35);
+            display: grid; place-items: center;
+            z-index: 30;
+            padding: 16px;
+        }
+        .modal { width: min(480px, 100%); padding: 24px; border: 0; box-shadow: 0 20px 60px rgba(31,39,51,.2); }
+        .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+
+        /* ---------- chat ---------- */
+        .chat-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            height: calc(100vh - 140px);
+            min-height: 480px;
+            overflow: hidden;
+        }
+        .chat-rooms { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+        .chat-rooms-list { flex: 1; overflow-y: auto; padding: 6px 10px 12px; }
+        .room {
+            display: flex; align-items: center; gap: 10px;
+            width: 100%; padding: 9px 10px; margin-bottom: 2px;
+            background: transparent; color: var(--text);
+            text-align: left; font-weight: 500;
+        }
+        .room:hover { background: var(--soft); }
+        .room.active { background: var(--accent-soft); color: var(--accent); }
+        .room-icon {
+            width: 30px; height: 30px; border-radius: 9px;
+            display: grid; place-items: center;
+            background: #f0f2f7; color: var(--muted); font-weight: 700;
+        }
+        .room.active .room-icon { background: var(--accent); color: #fff; }
+        .chat-main { display: flex; flex-direction: column; min-height: 0; }
+        .chat-head {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .messages {
+            flex: 1; overflow-y: auto;
+            padding: 18px 20px;
+            background: linear-gradient(#fbfcfe, #f6f8fc);
+        }
+        .msg { display: flex; gap: 10px; margin-bottom: 12px; }
+        .bubble-wrap { max-width: 72%; }
+        .meta { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+        .meta b { color: var(--text); font-weight: 600; margin-right: 6px; }
+        .bubble {
+            display: inline-block;
+            padding: 9px 13px;
+            border-radius: 4px 14px 14px 14px;
+            background: #fff;
+            border: 1px solid var(--border);
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .system { text-align: center; font-size: 12px; color: var(--muted); margin: 6px 0 12px; }
+        .system.error { color: var(--danger); }
+        .typing { height: 22px; padding: 0 20px; font-size: 12px; color: var(--muted); display: flex; align-items: center; }
+        .composer { display: flex; gap: 10px; padding: 12px 20px 16px; border-top: 1px solid var(--border); }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #c3c9d4; display: inline-block; }
+        .dot.on { background: var(--ok); box-shadow: 0 0 0 4px rgba(47,158,110,.15); }
+        .dot.off { background: var(--danger); }
+
+        /* ---------- settings ---------- */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .panel { padding: 20px; }
+        .panel-title { font-weight: 800; font-size: 16px; margin-bottom: 4px; }
+        .panel-sub { color: var(--muted); margin-bottom: 16px; }
+        .kv { display: grid; grid-template-columns: 90px 1fr; gap: 8px 12px; }
+        .kv .k { color: var(--muted); }
+
+        /* ---------- toast ---------- */
+        .toasts {
+            position: fixed; right: 20px; bottom: 20px;
+            display: flex; flex-direction: column; gap: 8px;
+            z-index: 50;
+        }
+        .toast {
+            min-width: 240px; max-width: 360px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #1f2733; color: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,.2);
+            animation: pop .18s ease-out;
+            line-height: 1.45;
+        }
+        .toast.error { background: var(--danger); }
+        .toast.ok { background: var(--ok); }
+        .toast small { display: block; opacity: .85; margin-top: 2px; }
+        @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        @media (max-width: 900px) {
+            .app { grid-template-columns: 1fr; }
+            .nav { flex-direction: row; flex-wrap: wrap; padding: 10px; gap: 4px; }
+            .nav .logo, .nav-spacer { display: none; }
+            .nav-item { width: auto; margin: 0; }
+            .me { border: 0; margin: 0; padding: 6px; }
+            .filters { grid-template-columns: 1fr 1fr; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .chat-layout { grid-template-columns: 1fr; height: auto; }
+            .chat-rooms { border-right: 0; border-bottom: 1px solid var(--border); max-height: 200px; }
+            .chat-main { height: 70vh; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ================= 로그인 / 회원가입 ================= -->
+<div id="authScreen" class="auth-screen">
+    <div class="card auth-card">
+        <div class="logo">Todo<span>Plus</span></div>
+        <div class="muted" style="margin-top:6px">할 일 · 담당자 · 댓글 · 익명 채팅</div>
+
+        <div class="tabs">
+            <button id="tabSignin" class="active" onclick="switchAuthTab('signin')">로그인</button>
+            <button id="tabSignup" onclick="switchAuthTab('signup')">회원가입</button>
+        </div>
+
+        <form id="signinForm" class="stack" onsubmit="event.preventDefault(); signin()">
+            <div><div class="label">이메일</div><input id="siEmail" type="email" autocomplete="username" required></div>
+            <div><div class="label">비밀번호</div><input id="siPassword" type="password" autocomplete="current-password" required></div>
+            <button class="btn-primary full" type="submit">로그인</button>
+        </form>
+
+        <form id="signupForm" class="stack hidden" onsubmit="event.preventDefault(); signup()">
+            <div><div class="label">닉네임</div><input id="suNickname" required></div>
+            <div><div class="label">이메일</div><input id="suEmail" type="email" autocomplete="username" required></div>
+            <div><div class="label">비밀번호</div><input id="suPassword" type="password" autocomplete="new-password" required></div>
+            <div>
+                <div class="label">권한</div>
+                <select id="suRole"><option value="USER">USER</option><option value="ADMIN">ADMIN</option></select>
+            </div>
+            <button class="btn-primary full" type="submit">가입하고 시작하기</button>
+        </form>
+    </div>
+</div>
+
+<!-- ================= 메인 앱 ================= -->
+<div id="appScreen" class="app hidden">
+    <nav class="nav">
+        <div class="logo">Todo<span>Plus</span></div>
+        <button class="nav-item" data-view="todos" onclick="go('todos')"><span class="ico">📋</span>할 일</button>
+        <button class="nav-item" data-view="stats" onclick="go('stats')"><span class="ico">📊</span>일정 통계 검색</button>
+        <button class="nav-item" data-view="chat" onclick="go('chat')"><span class="ico">💬</span>익명 채팅</button>
+        <button class="nav-item" data-view="account" onclick="go('account')"><span class="ico">👤</span>내 정보</button>
+        <button class="nav-item hidden" id="navAdmin" data-view="admin" onclick="go('admin')"><span class="ico">🛡️</span>관리자</button>
+        <div class="nav-spacer"></div>
+        <div class="me">
+            <div class="avatar" id="meAvatar"></div>
+            <div style="flex:1;min-width:0">
+                <div class="me-name" id="meName"></div>
+                <div class="me-mail" id="meMail"></div>
+            </div>
+            <button class="btn-plain btn-sm" onclick="logout()">로그아웃</button>
+        </div>
+    </nav>
+
+    <main class="main">
+        <!-- ---------- 할 일 ---------- -->
+        <section id="view-todos" class="page">
+            <div class="page-head">
+                <div>
+                    <div class="page-title">할 일</div>
+                    <div class="page-sub">날씨 · 기간 · 제목으로 검색하고 정렬할 수 있어요</div>
+                </div>
+                <button class="btn-primary" onclick="openNewTodo()">＋ 새 할 일</button>
+            </div>
+
+            <form class="card filters" onsubmit="event.preventDefault(); todoState.page = 1; loadTodos()">
+                <div><div class="label">제목</div><input id="fKeyword" placeholder="제목 일부"></div>
+                <div><div class="label">날씨</div><input id="fWeather" placeholder="예: 맑음"></div>
+                <div><div class="label">수정일 시작</div><input id="fStart" type="date"></div>
+                <div><div class="label">수정일 끝</div><input id="fEnd" type="date"></div>
+                <div>
+                    <div class="label">정렬 기준</div>
+                    <select id="fSortBy">
+                        <option value="MODIFIED">수정일</option>
+                        <option value="CREATED">생성일</option>
+                        <option value="ID">ID</option>
+                        <option value="NICKNAME">작성자</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="label">순서</div>
+                    <select id="fSortOrder"><option value="DESC">내림차순</option><option value="ASC">오름차순</option></select>
+                </div>
+                <button class="btn-ghost" type="submit">검색</button>
+            </form>
+
+            <div id="todoList" class="todo-list"></div>
+            <div id="todoPager" class="pager"></div>
+        </section>
+
+        <!-- ---------- 일정 통계 검색 ---------- -->
+        <section id="view-stats" class="page hidden">
+            <div class="page-head">
+                <div>
+                    <div class="page-title">일정 통계 검색</div>
+                    <div class="page-sub">제목 · 생성일 · 담당자 닉네임으로 검색 (QueryDSL Projections)</div>
+                </div>
+            </div>
+
+            <form class="card filters" onsubmit="event.preventDefault(); statState.page = 1; loadStats()">
+                <div><div class="label">제목</div><input id="sKeyword" placeholder="제목 일부"></div>
+                <div><div class="label">담당자 닉네임</div><input id="sNickname" placeholder="닉네임 일부"></div>
+                <div><div class="label">생성일 시작</div><input id="sStart" type="date"></div>
+                <div><div class="label">생성일 끝</div><input id="sEnd" type="date"></div>
+                <div>
+                    <div class="label">정렬 기준</div>
+                    <select id="sSortBy">
+                        <option value="CREATED">생성일</option>
+                        <option value="MODIFIED">수정일</option>
+                        <option value="ID">ID</option>
+                        <option value="MANAGER_COUNT">담당자 수</option>
+                        <option value="COMMENT_COUNT">댓글 수</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="label">순서</div>
+                    <select id="sSortOrder"><option value="DESC">내림차순</option><option value="ASC">오름차순</option></select>
+                </div>
+                <button class="btn-ghost" type="submit">검색</button>
+            </form>
+
+            <div class="card table-wrap">
+                <table>
+                    <thead><tr><th>제목</th><th style="width:110px">담당자 수</th><th style="width:100px">댓글 수</th><th>담당자</th></tr></thead>
+                    <tbody id="statBody"></tbody>
+                </table>
+            </div>
+            <div id="statPager" class="pager"></div>
+        </section>
+
+        <!-- ---------- 익명 채팅 ---------- -->
+        <section id="view-chat" class="page hidden">
+            <div class="page-head">
+                <div>
+                    <div class="page-title">익명 채팅</div>
+                    <div class="page-sub">메시지는 연결마다 정해지는 익명 닉네임으로 표시돼요</div>
+                </div>
+                <div class="row muted"><span id="wsDot" class="dot"></span><span id="wsStatus">연결 안 됨</span></div>
+            </div>
+
+            <div class="card chat-layout">
+                <div class="chat-rooms">
+                    <form class="row" style="padding:12px" onsubmit="event.preventDefault(); createRoom()">
+                        <input id="roomName" placeholder="새 방 이름">
+                        <button class="btn-ghost" type="submit">만들기</button>
+                    </form>
+                    <div id="rooms" class="chat-rooms-list"></div>
+                </div>
+                <div class="chat-main">
+                    <div class="chat-head">
+                        <div>
+                            <div style="font-weight:700" id="roomTitle">채팅방을 선택하세요</div>
+                            <div class="muted" style="font-size:12px" id="roomSub">왼쪽 목록에서 방을 고르거나 새로 만들어 보세요</div>
+                        </div>
+                        <span class="chip accent">익명</span>
+                    </div>
+                    <div id="messages" class="messages"><div class="empty">채팅방을 선택하면 대화가 표시됩니다.</div></div>
+                    <div id="typing" class="typing"></div>
+                    <form class="composer" onsubmit="event.preventDefault(); sendMessage()">
+                        <input id="content" placeholder="메시지를 입력하세요" disabled oninput="onTyping()">
+                        <button id="sendBtn" class="btn-primary" type="submit" disabled>보내기</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ---------- 내 정보 ---------- -->
+        <section id="view-account" class="page hidden">
+            <div class="page-head">
+                <div>
+                    <div class="page-title">내 정보</div>
+                    <div class="page-sub">계정 정보 확인 · 비밀번호 변경 · 유저 조회</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card panel">
+                    <div class="panel-title">내 계정</div>
+                    <div class="panel-sub">로그인 토큰의 정보예요</div>
+                    <div class="kv" id="meKv"></div>
+                </div>
+
+                <form class="card panel stack" onsubmit="event.preventDefault(); changePassword()">
+                    <div>
+                        <div class="panel-title">비밀번호 변경</div>
+                        <div class="panel-sub" style="margin-bottom:0">8자 이상, 숫자와 대문자를 포함해야 해요</div>
+                    </div>
+                    <div><div class="label">현재 비밀번호</div><input id="oldPw" type="password" autocomplete="current-password" required></div>
+                    <div><div class="label">새 비밀번호</div><input id="newPw" type="password" autocomplete="new-password" required></div>
+                    <button class="btn-primary" type="submit">변경하기</button>
+                </form>
+
+                <form class="card panel stack" onsubmit="event.preventDefault(); lookupUser()">
+                    <div>
+                        <div class="panel-title">유저 조회</div>
+                        <div class="panel-sub" style="margin-bottom:0">담당자로 지정할 유저의 ID 를 확인할 때 쓰세요</div>
+                    </div>
+                    <div class="row">
+                        <input id="lookupId" type="number" min="1" placeholder="유저 ID" required>
+                        <button class="btn-ghost" type="submit">조회</button>
+                    </div>
+                    <div id="lookupResult"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ---------- 관리자 ---------- -->
+        <section id="view-admin" class="page hidden">
+            <div class="page-head">
+                <div>
+                    <div class="page-title">관리자</div>
+                    <div class="page-sub">ADMIN 권한이 있는 유저만 사용할 수 있어요</div>
+                </div>
+            </div>
+
+            <form class="card panel stack" style="max-width:480px" onsubmit="event.preventDefault(); changeRole()">
+                <div>
+                    <div class="panel-title">유저 권한 변경</div>
+                    <div class="panel-sub" style="margin-bottom:0">PATCH /admin/users/{userId} · 접근 로그가 남아요</div>
+                </div>
+                <div><div class="label">유저 ID</div><input id="roleUserId" type="number" min="1" required></div>
+                <div>
+                    <div class="label">권한</div>
+                    <select id="roleValue"><option value="USER">USER</option><option value="ADMIN">ADMIN</option></select>
+                </div>
+                <button class="btn-primary" type="submit">변경하기</button>
+            </form>
+        </section>
+    </main>
+</div>
+
+<!-- ================= 할 일 상세 (서랍) ================= -->
+<div id="detailOverlay" class="overlay hidden" onclick="if(event.target === this) closeDetail()">
+    <div class="drawer" id="drawer"></div>
+</div>
+
+<!-- ================= 새 할 일 (모달) ================= -->
+<div id="newTodoModal" class="modal-wrap hidden" onclick="if(event.target === this) closeNewTodo()">
+    <form class="card modal stack" onsubmit="event.preventDefault(); createTodo()">
+        <div class="modal-title">새 할 일</div>
+        <div><div class="label">제목</div><input id="ntTitle" required maxlength="100"></div>
+        <div><div class="label">내용</div><textarea id="ntContents" required></textarea></div>
+        <div class="muted" style="font-size:12px">날씨는 서버가 오늘 날씨로 자동 입력하고, 작성자는 담당자로 자동 등록돼요.</div>
+        <div class="row" style="justify-content:flex-end">
+            <button class="btn-plain" type="button" onclick="closeNewTodo()">취소</button>
+            <button class="btn-primary" type="submit">만들기</button>
+        </div>
+    </form>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<script>
+    // =====================================================================
+    // 설정 — 백엔드 경로가 다르면 여기만 바꾸세요
+    // =====================================================================
+    const PATHS = {
+        signin: '/auth/signin',
+        signup: '/auth/signup',
+        todos: '/todos',
+        todoStats: '/todos/stat',            // 일정 통계 검색 API
+        user: id => `/users/${id}`,
+        changePassword: '/users',
+        adminRole: id => `/admin/users/${id}`,
+        comments: todoId => `/todos/${todoId}/comments`,
+        managers: todoId => `/todos/${todoId}/managers`,
+        manager: (todoId, managerId) => `/todos/${todoId}/managers/${managerId}`,
+        chatRooms: '/chat/rooms',
+        chatMessages: roomId => `/chat/rooms/${roomId}/messages`,
+        ws: '/ws'
+    };
+    const PAGE_SIZE = 8;
+
+    // =====================================================================
+    // 상태
+    // =====================================================================
+    let token = null;
+    let me = null;                      // { id, nickname, email, userRole }
+    let stompClient = null;
+    let chatRoomId = null;
+    let chatSubs = [];
+    let typingTimer = null, isTyping = false;
+    const todoState = { page: 1 };
+    const statState = { page: 1 };
+
+    // =====================================================================
+    // 공통 유틸
+    // =====================================================================
+    function $(id) { return document.getElementById(id); }
+
+    // DOM 생성 헬퍼 — 사용자 입력은 항상 textContent 로 넣음 (HTML 주입 방지)
+    function el(tag, props = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(props)) {
+            if (v == null) continue;
+            if (k === 'class') node.className = v;
+            else if (k === 'text') node.textContent = v;
+            else if (k === 'style') node.style.cssText = v;
+            else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+            else node.setAttribute(k, v);
+        }
+        for (const c of children.flat()) {
+            if (c == null || c === false) continue;
+            node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+        }
+        return node;
+    }
+
+    function toast(title, detail, type = '') {
+        const t = el('div', { class: 'toast ' + type }, title, detail ? el('small', { text: detail }) : null);
+        $('toasts').append(t);
+        setTimeout(() => t.remove(), 3500);
+    }
+
+    function showError(err) {
+        const detail = err && err.validationErrors && err.validationErrors.length
+            ? err.validationErrors.map(v => `${v.field}: ${v.message}`).join(', ')
+            : (err && err.code ? err.code : '');
+        toast((err && err.message) || '요청에 실패했어요', detail, 'error');
+    }
+
+    async function api(method, path, body) {
+        const res = await fetch(path, {
+            method,
+            headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: token } : {}) },
+            body: body === undefined ? undefined : JSON.stringify(body)
+        });
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = { message: text }; }
+
+        if (!res.ok) {
+            if (res.status === 401 && token && data && (data.code === 'A004' || data.code === 'A002')) {
+                toast('로그인이 만료됐어요', '다시 로그인해 주세요', 'error');
+                logout();
+            }
+            throw data || { message: `요청 실패 (${res.status})` };
+        }
+        return data;
+    }
+
+    function qs(params) {
+        const p = new URLSearchParams();
+        for (const [k, v] of Object.entries(params)) if (v !== '' && v != null) p.append(k, v);
+        return p.toString();
+    }
+
+    function colorFor(name) {
+        let hash = 0;
+        for (const ch of String(name)) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
+        return `hsl(${Math.abs(hash) % 360}, 58%, 56%)`;
+    }
+
+    function avatar(name, size) {
+        const a = el('div', { class: 'avatar', text: initials(name) });
+        a.style.background = colorFor(name);
+        if (size) { a.style.width = a.style.height = size + 'px'; }
+        return a;
+    }
+
+    function initials(name) {
+        const n = String(name || '?').replace('익명-', '');
+        return /^\d+$/.test(n) ? n.slice(-2) : n.slice(0, 1).toUpperCase();
+    }
+
+    function formatDate(value, withTime = true) {
+        if (!value) return '';
+        const d = new Date(value);
+        if (isNaN(d)) return '';
+        const date = d.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
+        return withTime ? `${date} ${d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}` : date;
+    }
+
+    function weatherIcon(w) {
+        const s = String(w || '');
+        if (/맑|sun|clear/i.test(s)) return '☀️';
+        if (/눈|snow/i.test(s)) return '❄️';
+        if (/비|rain|소나기/i.test(s)) return '🌧️';
+        if (/천둥|번개|thunder/i.test(s)) return '⛈️';
+        if (/안개|fog|mist/i.test(s)) return '🌫️';
+        if (/바람|wind/i.test(s)) return '🌬️';
+        if (/흐|구름|cloud/i.test(s)) return '☁️';
+        return '🌤️';
+    }
+
+    // JWT payload 읽기 (서명 검증은 서버가 함 — 여기서는 화면 표시용)
+    function decodeJwt(bearer) {
+        const part = bearer.replace(/^Bearer\s+/, '').split('.')[1];
+        const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+        const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function store(key, value) {
+        try { value == null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key, value); } catch (e) {}
+    }
+    function load(key) {
+        try { return sessionStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    // =====================================================================
+    // 인증
+    // =====================================================================
+    function switchAuthTab(tab) {
+        $('tabSignin').classList.toggle('active', tab === 'signin');
+        $('tabSignup').classList.toggle('active', tab === 'signup');
+        $('signinForm').classList.toggle('hidden', tab !== 'signin');
+        $('signupForm').classList.toggle('hidden', tab !== 'signup');
+    }
+
+    async function signin() {
+        try {
+            const res = await api('POST', PATHS.signin, { email: $('siEmail').value, password: $('siPassword').value });
+            startSession(res.bearerToken);
+        } catch (e) { showError(e); }
+    }
+
+    async function signup() {
+        try {
+            const res = await api('POST', PATHS.signup, {
+                nickname: $('suNickname').value,
+                email: $('suEmail').value,
+                password: $('suPassword').value,
+                userRole: $('suRole').value
+            });
+            toast('가입 완료!', '바로 로그인했어요', 'ok');
+            startSession(res.bearerToken);
+        } catch (e) { showError(e); }
+    }
+
+    function startSession(bearer) {
+        try {
+            const claims = decodeJwt(bearer);
+            if (claims.exp && claims.exp * 1000 < Date.now()) { store('token', null); return; }
+            token = bearer;
+            me = { id: Number(claims.sub), nickname: claims.nickname, email: claims.email, userRole: claims.userRole };
+        } catch (e) {
+            toast('토큰을 읽을 수 없어요', '', 'error');
+            return;
+        }
+        store('token', token);
+
+        $('authScreen').classList.add('hidden');
+        $('appScreen').classList.remove('hidden');
+        $('meName').textContent = me.nickname;
+        $('meMail').textContent = me.email;
+        const av = $('meAvatar');
+        av.textContent = initials(me.nickname);
+        av.style.background = colorFor(me.nickname);
+        $('navAdmin').classList.toggle('hidden', me.userRole !== 'ADMIN');
+
+        renderMe();
+        connectChat();
+        go(location.hash.replace('#', '') || 'todos');
+    }
+
+    function logout() {
+        token = null;
+        me = null;
+        store('token', null);
+        if (stompClient) { try { stompClient.disconnect(); } catch (e) {} stompClient = null; }
+        closeDetail();
+        $('appScreen').classList.add('hidden');
+        $('authScreen').classList.remove('hidden');
+    }
+
+    // =====================================================================
+    // 화면 전환
+    // =====================================================================
+    function go(view) {
+        if (view === 'admin' && (!me || me.userRole !== 'ADMIN')) view = 'todos';
+        if (!$('view-' + view)) view = 'todos';
+
+        document.querySelectorAll('.main > section').forEach(s => s.classList.add('hidden'));
+        $('view-' + view).classList.remove('hidden');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
+        history.replaceState(null, '', '#' + view);
+
+        if (view === 'todos') loadTodos();
+        if (view === 'stats') loadStats();
+        if (view === 'chat') loadRooms();
+    }
+
+    // =====================================================================
+    // 할 일 목록
+    // =====================================================================
+    async function loadTodos() {
+        const list = $('todoList');
+        try {
+            const page = await api('GET', PATHS.todos + '?' + qs({
+                page: todoState.page,
+                size: PAGE_SIZE,
+                keyword: $('fKeyword').value.trim(),
+                weather: $('fWeather').value.trim(),
+                startDate: $('fStart').value,
+                endDate: $('fEnd').value,
+                sortBy: $('fSortBy').value,
+                sortOrder: $('fSortOrder').value
+            }));
+
+            list.innerHTML = '';
+            if (!page.content.length) {
+                list.append(el('div', { class: 'card empty' }, '조건에 맞는 할 일이 없어요. 새로 만들어 보세요!'));
+            }
+            page.content.forEach(todo => list.append(todoItem(todo)));
+            renderPager($('todoPager'), page, p => { todoState.page = p; loadTodos(); });
+        } catch (e) { showError(e); }
+    }
+
+    function todoItem(todo) {
+        const mine = me && todo.user && todo.user.id === me.id;
+        const author = todo.user ? todo.user.nickname : '-';
+        return el('div', { class: 'card todo-item', onclick: () => openDetail(todo.id) },
+            avatar(author, 40),
+            el('div', { class: 'todo-body' },
+                el('div', { class: 'todo-title', text: todo.title }),
+                el('div', { class: 'todo-contents', text: todo.contents }),
+                el('div', { class: 'todo-meta' },
+                    el('span', { class: 'chip' + (mine ? ' accent' : '') }, author, mine ? ' (나)' : ''),
+                    el('span', { class: 'chip' }, weatherIcon(todo.weather), ' ', todo.weather || '-'),
+                    el('span', { class: 'muted', style: 'font-size:12px' }, '수정 ', formatDate(todo.modifiedAt))
+                )
+            )
+        );
+    }
+
+    function renderPager(box, page, onChange) {
+        box.innerHTML = '';
+        if (!page || page.totalPages <= 1) {
+            if (page) box.append(el('span', { class: 'info' }, `총 ${page.totalElements}개`));
+            return;
+        }
+        box.append(
+            el('button', { class: 'btn-ghost btn-sm', disabled: page.page <= 1 ? '' : null, onclick: () => onChange(page.page - 1) }, '이전'),
+            el('span', { class: 'info' }, `${page.page} / ${page.totalPages} · 총 ${page.totalElements}개`),
+            el('button', { class: 'btn-ghost btn-sm', disabled: page.page >= page.totalPages ? '' : null, onclick: () => onChange(page.page + 1) }, '다음')
+        );
+    }
+
+    // ---------- 새 할 일 ----------
+    function openNewTodo() {
+        $('ntTitle').value = '';
+        $('ntContents').value = '';
+        $('newTodoModal').classList.remove('hidden');
+        $('ntTitle').focus();
+    }
+    function closeNewTodo() { $('newTodoModal').classList.add('hidden'); }
+
+    async function createTodo() {
+        try {
+            const saved = await api('POST', PATHS.todos, { title: $('ntTitle').value, contents: $('ntContents').value });
+            closeNewTodo();
+            toast('할 일을 만들었어요', `오늘 날씨: ${saved.weather}`, 'ok');
+            todoState.page = 1;
+            loadTodos();
+            openDetail(saved.id);
+        } catch (e) { showError(e); }
+    }
+
+    // =====================================================================
+    // 할 일 상세 (담당자 + 댓글)
+    // =====================================================================
+    async function openDetail(todoId) {
+        $('detailOverlay').classList.remove('hidden');
+        const drawer = $('drawer');
+        drawer.innerHTML = '';
+        drawer.append(el('div', { class: 'empty' }, '불러오는 중...'));
+
+        try {
+            const [todo, managers, comments] = await Promise.all([
+                api('GET', `${PATHS.todos}/${todoId}`),
+                api('GET', PATHS.managers(todoId)),
+                api('GET', PATHS.comments(todoId))
+            ]);
+            renderDetail(todo, managers, comments);
+        } catch (e) {
+            closeDetail();
+            showError(e);
+        }
+    }
+
+    function closeDetail() { $('detailOverlay').classList.add('hidden'); }
+
+    function renderDetail(todo, managers, comments) {
+        const owner = me && todo.user && todo.user.id === me.id;
+        const drawer = $('drawer');
+        drawer.innerHTML = '';
+
+        // 헤더
+        drawer.append(el('div', { class: 'drawer-head' },
+            el('div', {},
+                el('div', { class: 'drawer-title', text: todo.title }),
+                el('div', { class: 'row', style: 'margin-top:8px;flex-wrap:wrap' },
+                    el('span', { class: 'chip' }, weatherIcon(todo.weather), ' ', todo.weather || '-'),
+                    el('span', { class: 'chip' }, `#${todo.id}`),
+                    owner ? el('span', { class: 'chip accent' }, '내가 만든 할 일') : null
+                )
+            ),
+            el('button', { class: 'btn-plain', onclick: closeDetail, title: '닫기' }, '✕')
+        ));
+
+        // 내용
+        drawer.append(el('div', { class: 'drawer-section' },
+            el('div', { class: 'contents', text: todo.contents }),
+            el('div', { class: 'row muted', style: 'margin-top:14px;font-size:12px;flex-wrap:wrap' },
+                avatar(todo.user.nickname, 24),
+                el('span', {}, `${todo.user.nickname} · ${todo.user.email}`),
+                el('span', {}, `· 생성 ${formatDate(todo.createdAt)}`),
+                el('span', {}, `· 수정 ${formatDate(todo.modifiedAt)}`)
+            )
+        ));
+
+        // 담당자
+        const managerSection = el('div', { class: 'drawer-section' },
+            el('div', { class: 'section-title' },
+                el('span', {}, '담당자 ', el('span', { class: 'chip' }, String(managers.length))),
+                owner ? null : el('span', { class: 'muted', style: 'font-size:12px;font-weight:500' }, '작성자만 담당자를 관리할 수 있어요')
+            )
+        );
+        managers.forEach(m => {
+            const isAuthor = m.user.id === todo.user.id;
+            managerSection.append(el('div', { class: 'person' },
+                avatar(m.user.nickname),
+                el('div', { class: 'person-info' },
+                    el('div', { class: 'person-name' }, m.user.nickname, isAuthor ? el('span', { class: 'chip ok', style: 'margin-left:6px' }, '작성자') : null),
+                    el('div', { class: 'person-sub', text: `${m.user.email} · 유저 ID ${m.user.id}` })
+                ),
+                owner && !isAuthor
+                    ? el('button', { class: 'btn-danger btn-sm', onclick: () => deleteManager(todo.id, m.id) }, '해제')
+                    : null
+            ));
+        });
+        if (owner) {
+            const input = el('input', { type: 'number', min: '1', placeholder: '담당자로 추가할 유저 ID', required: '' });
+            managerSection.append(el('form', {
+                class: 'row', style: 'margin-top:12px',
+                onsubmit: e => { e.preventDefault(); addManager(todo.id, Number(input.value)); }
+            }, input, el('button', { class: 'btn-ghost', type: 'submit' }, '추가')));
+        }
+        drawer.append(managerSection);
+
+        // 댓글
+        const commentSection = el('div', { class: 'drawer-section' },
+            el('div', { class: 'section-title' }, el('span', {}, '댓글 ', el('span', { class: 'chip' }, String(comments.length))))
+        );
+        if (!comments.length) commentSection.append(el('div', { class: 'muted' }, '아직 댓글이 없어요.'));
+        comments.forEach(c => {
+            commentSection.append(el('div', { class: 'comment' },
+                avatar(c.user.nickname),
+                el('div', { style: 'min-width:0' },
+                    el('div', { class: 'meta' }, el('b', { text: c.user.nickname }), c.user.id === (me && me.id) ? '(나)' : ''),
+                    el('div', { class: 'comment-bubble', text: c.contents })
+                )
+            ));
+        });
+        const textarea = el('textarea', { placeholder: '댓글을 남겨보세요', required: '', style: 'min-height:70px' });
+        commentSection.append(el('form', {
+            class: 'stack', style: 'margin-top:12px',
+            onsubmit: e => { e.preventDefault(); addComment(todo.id, textarea.value); }
+        }, textarea, el('div', { style: 'text-align:right' }, el('button', { class: 'btn-primary', type: 'submit' }, '댓글 달기'))));
+        drawer.append(commentSection);
+    }
+
+    async function addManager(todoId, userId) {
+        try {
+            const saved = await api('POST', PATHS.managers(todoId), { managerUserId: userId });
+            toast('담당자를 추가했어요', saved.user.nickname, 'ok');
+        } catch (e) { showError(e); }
+        openDetail(todoId);     // 성공/실패와 관계없이 새로고침 (실패해도 로그는 남음)
+    }
+
+    async function deleteManager(todoId, managerId) {
+        if (!confirm('이 담당자를 해제할까요?')) return;
+        try {
+            await api('DELETE', PATHS.manager(todoId, managerId));
+            toast('담당자를 해제했어요', '', 'ok');
+            openDetail(todoId);
+        } catch (e) { showError(e); }
+    }
+
+    async function addComment(todoId, contents) {
+        try {
+            await api('POST', PATHS.comments(todoId), { contents });
+            openDetail(todoId);
+        } catch (e) { showError(e); }
+    }
+
+    // =====================================================================
+    // 일정 통계 검색
+    // =====================================================================
+    async function loadStats() {
+        const body = $('statBody');
+        try {
+            const page = await api('GET', PATHS.todoStats + '?' + qs({
+                page: statState.page,
+                size: PAGE_SIZE,
+                keyword: $('sKeyword').value.trim(),
+                nickname: $('sNickname').value.trim(),
+                startDate: $('sStart').value,
+                endDate: $('sEnd').value,
+                sortBy: $('sSortBy').value,
+                sortOrder: $('sSortOrder').value
+            }));
+
+            body.innerHTML = '';
+            if (!page.content.length) {
+                body.append(el('tr', {}, el('td', { colspan: '4', class: 'empty' }, '조건에 맞는 일정이 없어요.')));
+            }
+            page.content.forEach(row => {
+                const managers = Array.isArray(row.managers) ? row.managers : [];
+                body.append(el('tr', {},
+                    el('td', { style: 'font-weight:600', text: row.title }),
+                    el('td', { class: 'num' }, `👥 ${row.managerCount}`),
+                    el('td', { class: 'num' }, `💬 ${row.commentCount}`),
+                    el('td', {}, managers.length
+                        ? el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px' }, managers.map(n => el('span', { class: 'chip', text: n })))
+                        : el('span', { class: 'muted' }, '-'))
+                ));
+            });
+            renderPager($('statPager'), page, p => { statState.page = p; loadStats(); });
+        } catch (e) { showError(e); }
+    }
+
+    // =====================================================================
+    // 내 정보 / 유저 / 관리자
+    // =====================================================================
+    function renderMe() {
+        const kv = $('meKv');
+        kv.innerHTML = '';
+        [['유저 ID', me.id], ['닉네임', me.nickname], ['이메일', me.email], ['권한', me.userRole]].forEach(([k, v]) => {
+            kv.append(el('div', { class: 'k', text: k }), el('div', { text: String(v) }));
+        });
+    }
+
+    async function changePassword() {
+        try {
+            await api('PATCH', PATHS.changePassword, { oldPassword: $('oldPw').value, newPassword: $('newPw').value });
+            $('oldPw').value = '';
+            $('newPw').value = '';
+            toast('비밀번호를 변경했어요', '', 'ok');
+        } catch (e) { showError(e); }
+    }
+
+    async function lookupUser() {
+        const box = $('lookupResult');
+        box.innerHTML = '';
+        try {
+            const u = await api('GET', PATHS.user($('lookupId').value));
+            box.append(el('div', { class: 'person' },
+                avatar(u.nickname),
+                el('div', { class: 'person-info' },
+                    el('div', { class: 'person-name', text: u.nickname }),
+                    el('div', { class: 'person-sub', text: `${u.email} · 유저 ID ${u.id}` })
+                )
+            ));
+        } catch (e) { showError(e); }
+    }
+
+    async function changeRole() {
+        try {
+            await api('PATCH', PATHS.adminRole($('roleUserId').value), { role: $('roleValue').value });
+            toast('권한을 변경했어요', `유저 ${$('roleUserId').value} → ${$('roleValue').value}`, 'ok');
+        } catch (e) { showError(e); }
+    }
+
+    // =====================================================================
+    // 익명 채팅
+    // =====================================================================
+    function setWs(text, state) {
+        $('wsStatus').textContent = text;
+        $('wsDot').className = 'dot ' + (state || '');
+    }
+
+    function connectChat() {
+        if (typeof Stomp === 'undefined' || typeof SockJS === 'undefined') {
+            setWs('채팅 라이브러리를 불러오지 못했어요', 'off');
+            return;
+        }
+        if (stompClient) { try { stompClient.disconnect(); } catch (e) {} }
+        stompClient = Stomp.over(new SockJS(PATHS.ws));
+        stompClient.debug = null;
+        setWs('연결 중...', '');
+
+        stompClient.connect({ Authorization: token }, () => {
+            setWs('연결됨', 'on');
+            stompClient.subscribe('/user/queue/errors', msg => {
+                const err = JSON.parse(msg.body);
+                appendSystem(`${err.message} (${err.code})`, true);
+            });
+            if (chatRoomId) enterRoom({ id: chatRoomId, name: $('roomTitle').dataset.name || '' });
+        }, () => {
+            setWs('연결 끊김', 'off');
+            setComposer(false);
+        });
+    }
+
+    async function loadRooms() {
+        try {
+            const rooms = await api('GET', PATHS.chatRooms);
+            const box = $('rooms');
+            box.innerHTML = '';
+            if (!rooms.length) box.append(el('div', { class: 'muted', style: 'padding:8px' }, '아직 채팅방이 없어요.'));
+            rooms.forEach(room => box.append(el('button', {
+                class: 'room' + (room.id === chatRoomId ? ' active' : ''),
+                'data-id': room.id,
+                onclick: () => enterRoom(room)
+            }, el('span', { class: 'room-icon' }, '#'), el('span', { text: room.name }))));
+        } catch (e) { showError(e); }
+    }
+
+    async function createRoom() {
+        const name = $('roomName').value.trim();
+        if (!name) return;
+        try {
+            const room = await api('POST', PATHS.chatRooms, { name });
+            $('roomName').value = '';
+            await loadRooms();
+            enterRoom(room);
+        } catch (e) { showError(e); }
+    }
+
+    async function enterRoom(room) {
+        if (!stompClient || !stompClient.connected) { toast('채팅 서버에 연결되지 않았어요', '', 'error'); return; }
+
+        chatSubs.forEach(s => s.unsubscribe());
+        chatSubs = [];
+        chatRoomId = room.id;
+
+        document.querySelectorAll('.room').forEach(r => r.classList.toggle('active', Number(r.dataset.id) === room.id));
+        $('roomTitle').textContent = '# ' + room.name;
+        $('roomTitle').dataset.name = room.name;
+        $('roomSub').textContent = `방 번호 ${room.id}`;
+        $('messages').innerHTML = '';
+        setTypingText(null);
+
+        try {
+            const history = await api('GET', PATHS.chatMessages(room.id) + '?size=50');
+            if (!history.length) appendSystem('첫 메시지를 남겨보세요 👋');
+            history.reverse().forEach(appendMessage);
+        } catch (e) { showError(e); }
+
+        chatSubs.push(stompClient.subscribe(`/sub/chat/${room.id}`, msg => appendMessage(JSON.parse(msg.body))));
+        chatSubs.push(stompClient.subscribe(`/sub/chat/${room.id}/typing`, msg => {
+            const t = JSON.parse(msg.body);
+            setTypingText(t.typing ? t.sender : null);
+        }));
+
+        setComposer(true);
+        $('content').focus();
+    }
+
+    function sendMessage() {
+        const input = $('content');
+        const content = input.value.trim();
+        if (!content || !chatRoomId) return;
+        stompClient.send('/pub/chat.send', {}, JSON.stringify({ roomId: chatRoomId, content }));
+        input.value = '';
+        stopTyping();
+    }
+
+    function onTyping() {
+        if (!chatRoomId) return;
+        if (!isTyping) {
+            isTyping = true;
+            stompClient.send('/pub/chat.typing', {}, JSON.stringify({ roomId: chatRoomId, typing: true }));
+        }
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(stopTyping, 1500);
+    }
+
+    function stopTyping() {
+        if (!isTyping) return;
+        isTyping = false;
+        stompClient.send('/pub/chat.typing', {}, JSON.stringify({ roomId: chatRoomId, typing: false }));
+    }
+
+    function setComposer(enabled) {
+        $('content').disabled = !enabled;
+        $('sendBtn').disabled = !enabled;
+    }
+
+    function setTypingText(sender) {
+        $('typing').textContent = sender ? `${sender} 님이 입력 중...` : '';
+    }
+
+    function appendMessage(m) {
+        const box = $('messages');
+        const name = m.sender || '익명';
+        box.append(el('div', { class: 'msg' },
+            avatar(name),
+            el('div', { class: 'bubble-wrap' },
+                el('div', { class: 'meta' }, el('b', { text: name }), formatDate(m.sentAt || m.createdAt)),
+                el('div', { class: 'bubble', text: m.content })
+            )
+        ));
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function appendSystem(text, isError) {
+        const box = $('messages');
+        box.append(el('div', { class: 'system' + (isError ? ' error' : ''), text }));
+        box.scrollTop = box.scrollHeight;
+    }
+
+    // =====================================================================
+    // 시작 — 같은 탭에서 새로고침해도 로그인 유지 (sessionStorage)
+    // =====================================================================
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { closeDetail(); closeNewTodo(); }
+    });
+    const saved = load('token');
+    if (saved) startSession(saved);
+</script>
+</body>
+</html>

@@ -45,7 +45,7 @@ public class SecurityConfig {
 			)
 			// 권한
 			.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/auth/signup", "/auth/signin", "/error", "/ws/**", "/chat.html").permitAll()
+				.requestMatchers("/auth/**", "/error", "/ws/**", "/chat.html", "/").permitAll()
 				.requestMatchers("/admin/**").hasRole("ADMIN")
 				.anyRequest().authenticated()
 			)
