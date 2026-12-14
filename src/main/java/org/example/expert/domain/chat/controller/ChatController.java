@@ -2,6 +2,7 @@ package org.example.expert.domain.chat.controller;
 
 import org.example.expert.domain.chat.common.ChatSender;
 import org.example.expert.domain.chat.dto.request.ChatMessageRequest;
+import org.example.expert.domain.chat.dto.request.TypingRequest;
 import org.example.expert.domain.chat.service.ChatMessageService;
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
@@ -27,6 +28,11 @@ public class ChatController {
 	@MessageMapping("/chat.send")
 	public void send(@Payload @Validated ChatMessageRequest request, ChatSender sender) {
 		chatMessageService.sendMessage(sender, request);
+	}
+
+	@MessageMapping("/chat.typing")
+	public void typing(@Payload @Validated TypingRequest request, ChatSender sender) {
+		chatMessageService.sendTyping(sender, request);
 	}
 
 	// ===== 에러는 보낸 사람에게만: /user/queue/errors =====
