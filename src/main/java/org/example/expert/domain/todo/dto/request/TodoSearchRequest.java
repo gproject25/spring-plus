@@ -59,7 +59,6 @@ public class TodoSearchRequest {
 		this.keyword = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
 		this.startDate = startDate;
 		this.endDate = endDate;
-
 	}
 
 	public Pageable toPageable(){
