@@ -38,6 +38,8 @@ public class TodoSearchRequest {
 
 	private final String weather;
 
+	private final String keyword;
+
 	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
 	private final LocalDate startDate;
 	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
@@ -48,12 +50,13 @@ public class TodoSearchRequest {
 		return startDate == null || endDate == null || !startDate.isAfter(endDate);
 	}
 
-	public TodoSearchRequest(Integer page, Integer size, String weather, String sortBy, String sortOrder, LocalDate startDate, LocalDate endDate){
+	public TodoSearchRequest(Integer page, Integer size, String sortBy, String sortOrder, String weather, String keyword, LocalDate startDate, LocalDate endDate){
 		this.page = (page == null) ? DEFAULT_PAGE : page;
 		this.size = (size == null) ? DEFAULT_SIZE : size;
 		this.sortBy = (sortBy == null || sortBy.isBlank()) ? DEFAULT_SORT_BY : sortBy.trim();
 		this.sortOrder = (sortOrder == null || sortOrder.isBlank()) ? DEFAULT_SORT_ORDER : sortOrder.trim();
 		this.weather = (weather == null || weather.isBlank()) ? null : weather.trim();
+		this.keyword = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
 		this.startDate = startDate;
 		this.endDate = endDate;
 

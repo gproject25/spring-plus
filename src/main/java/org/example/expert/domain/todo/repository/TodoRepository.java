@@ -31,17 +31,24 @@ public interface TodoRepository extends JpaRepository<Todo, Long> {
         )
         FROM Todo t
         JOIN t.user u
-        WHERE (:weather IS NULL OR t.weather LIKE CONCAT('%', :weather, '%'))
+        WHERE (:weather IS NULL OR t.weather = :weather)
+          AND (:keyword IS NULL OR t.title LIKE CONCAT ('%', :keyword, '%'))
           AND (:startDate IS NULL OR t.modifiedAt >= :startDate)
           AND (:endDate IS NULL OR t.modifiedAt <= :endDate)
         """,
 		countQuery = """
         SELECT COUNT(t) FROM Todo t
-        WHERE (:weather IS NULL OR t.weather LIKE CONCAT('%', :weather, '%'))
+        WHERE (:weather IS NULL OR t.weather = :weather)
+          AND (:keyword IS NULL OR t.title LIKE CONCAT ('%', :keyword, '%'))
           AND (:startDate IS NULL OR t.modifiedAt >= :startDate)
           AND (:endDate IS NULL OR t.modifiedAt <= :endDate)
         """)
-	Page<TodoResponse> searchTodos(Pageable pageable, @Param("weather") String weather, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+	Page<TodoResponse> searchTodos(
+		Pageable pageable,
+		@Param("weather") String weather,
+		@Param("keyword") String keyword,
+		@Param("startDate") LocalDateTime startDate,
+		@Param("endDate") LocalDateTime endDate);
 
     @Query("SELECT t FROM Todo t " +
             "LEFT JOIN t.user " +

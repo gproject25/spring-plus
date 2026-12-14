@@ -51,10 +51,11 @@ public class TodoService {
     }
 
     public Page<TodoResponse> getTodos(TodoSearchRequest request) {
-		String weather = EscapeUtil.escapeKeyword(request.getWeather());
+		String keyword = EscapeUtil.escapeKeyword(request.getKeyword());
 		return todoRepository.searchTodos(
 			request.toPageable(),
-			weather,
+			request.getWeather(),
+			keyword,
 			request.getStartDateTime(),
 			request.getEndDateTime());
     }
