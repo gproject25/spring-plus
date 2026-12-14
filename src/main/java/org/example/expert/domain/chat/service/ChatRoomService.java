@@ -36,4 +36,10 @@ public class ChatRoomService {
 			.map(ChatMessageResponse::from)
 			.toList();
 	}
+
+	public List<ChatRoomResponse> getRooms() {
+		return chatRoomRepository.findAll().stream()
+			.map(ChatRoomResponse::from)
+			.toList();
+	}
 }

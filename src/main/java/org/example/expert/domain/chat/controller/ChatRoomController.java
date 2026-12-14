@@ -34,6 +34,11 @@ public class ChatRoomController {
 		return ResponseEntity.ok(chatRoomService.createRoom(request.getName()));
 	}
 
+	@GetMapping
+	public ResponseEntity<List<ChatRoomResponse>> getRooms() {
+		return ResponseEntity.ok(chatRoomService.getRooms());
+	}
+
 	@GetMapping("/{roomId}/messages")
 	public ResponseEntity<List<ChatMessageResponse>> getMessages(
 		@PathVariable Long roomId,
