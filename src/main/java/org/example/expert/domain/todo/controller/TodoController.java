@@ -2,6 +2,8 @@ package org.example.expert.domain.todo.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+import org.example.expert.domain.PageResponse;
 import org.example.expert.global.annotation.Auth;
 import org.example.expert.global.security.auth.AuthUser;
 import org.example.expert.domain.todo.dto.request.TodoSaveRequest;
@@ -28,7 +30,7 @@ public class TodoController {
     }
 
     @GetMapping("/todos")
-    public ResponseEntity<Page<TodoResponse>> getTodos(@Valid @ModelAttribute TodoSearchRequest request) {
+    public ResponseEntity<PageResponse<TodoResponse>> getTodos(@Valid @ModelAttribute TodoSearchRequest request) {
         return ResponseEntity.ok(todoService.getTodos(request));
     }
 

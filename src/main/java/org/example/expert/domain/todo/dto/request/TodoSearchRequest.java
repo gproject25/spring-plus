@@ -63,7 +63,7 @@ public class TodoSearchRequest {
 	}
 
 	public Pageable toPageable(){
-		return PageRequest.of(page - 1, size, toSort());
+		return PageRequest.of(page - 1, size);
 	}
 
 	public LocalDateTime getStartDateTime() {
@@ -74,16 +74,7 @@ public class TodoSearchRequest {
 		return endDate != null ? endDate.atTime(LocalTime.MAX) : null;
 	}
 
-	private Sort toSort(){
-		Sort.Direction direction = Sort.Direction.fromString(sortOrder);
-		String property = switch (sortBy) {
-			case "CREATED" -> "createdAt";
-			case "ID" -> "id";
-			case "NICKNAME" -> "user.nickname";
-			default -> "modifiedAt";
-		};
-
-		Sort sort = Sort.by(direction, property);
-		return property.equals("id") ? sort : sort.and(Sort.by(Sort.Direction.DESC, "id"));
+	public boolean isAscending() {
+		return "ASC".equals(sortOrder);
 	}
 }
