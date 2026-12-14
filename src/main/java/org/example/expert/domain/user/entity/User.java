@@ -3,7 +3,7 @@ package org.example.expert.domain.user.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.example.expert.global.security.auth.AuthUser;
+import org.example.expert.global.security.AuthUser;
 import org.example.expert.domain.Timestamped;
 import org.example.expert.domain.user.enums.UserRole;
 
