@@ -25,4 +25,11 @@ public class TodoResponse {
         this.createdAt = createdAt;
         this.modifiedAt = modifiedAt;
     }
+
+	// JPQL DTO projection용
+	public TodoResponse(Long id, String title, String contents, String weather, Long userId, String nickname, String email, LocalDateTime createdAt, LocalDateTime modifiedAt) {
+		this(id, title, contents, weather,
+			new UserResponse(userId, nickname, email),
+			createdAt, modifiedAt);
+	}
 }
