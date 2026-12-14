@@ -21,7 +21,7 @@ public class RedisConfig {
 
 		container.addMessageListener(
 			chatRedisSubscriber,	// 메시지가 도착하면 chatRedisSubscriber.onMessage에서 처리
-			new PatternTopic(ChatRedisPublisher.CHANNEL_PREFIX + "*")); // chat-room:* 형식인 체널에만 적용
+			new PatternTopic(ChatRedisPublisher.CHANNEL_PREFIX + "*")); //stomp:* 형식인 체널에만 적용
 		return container;
 	}
 
