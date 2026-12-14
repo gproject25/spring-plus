@@ -56,7 +56,10 @@ public class JwtUtil {
     }
 
 	public String resolveToken(HttpServletRequest request) {
-		String header = request.getHeader(AUTHORIZATION_HEADER);
+		return resolveToken(request.getHeader(AUTHORIZATION_HEADER));
+	}
+
+	public String resolveToken(String header) {
 		if (StringUtils.hasText(header) && header.startsWith(BEARER_PREFIX)) {
 			return header.substring(BEARER_PREFIX.length());
 		}
