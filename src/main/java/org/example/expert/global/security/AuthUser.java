@@ -1,4 +1,4 @@
-package org.example.expert.global.security.auth;
+package org.example.expert.global.security;
 
 import lombok.Getter;
 import org.example.expert.domain.user.enums.UserRole;

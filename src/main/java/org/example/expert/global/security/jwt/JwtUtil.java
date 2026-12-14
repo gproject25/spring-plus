@@ -1,14 +1,18 @@
 package org.example.expert.global.security.jwt;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.example.expert.domain.user.enums.UserRole;
-import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
+import org.example.expert.global.security.AuthUser;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -22,6 +26,7 @@ import java.util.Date;
 public class JwtUtil {
 
     private static final String BEARER_PREFIX = "Bearer ";
+	private static final String AUTHORIZATION_HEADER = "Authorization";
     private static final long TOKEN_TIME = 60 * 60 * 1000L; // 60분
 
     @Value("${jwt.secret.key}")
@@ -50,12 +55,13 @@ public class JwtUtil {
 					.compact();
     }
 
-    public String substringToken(String tokenValue) {
-        if (StringUtils.hasText(tokenValue) && tokenValue.startsWith(BEARER_PREFIX)) {
-            return tokenValue.substring(7);
-        }
-        throw new BusinessException(ErrorCode.INVALID_TOKEN);
-    }
+	public String resolveToken(HttpServletRequest request) {
+		String header = request.getHeader(AUTHORIZATION_HEADER);
+		if (StringUtils.hasText(header) && header.startsWith(BEARER_PREFIX)) {
+			return header.substring(BEARER_PREFIX.length());
+		}
+		return null;
+	}
 
     public Claims extractClaims(String token) {
         return Jwts.parserBuilder()
@@ -64,4 +70,30 @@ public class JwtUtil {
                 .parseClaimsJws(token)
                 .getBody();
     }
+
+	public ErrorCode validateToken(String token) {
+		try {
+			extractClaims(token);
+			return null;
+		} catch (ExpiredJwtException e) {
+			log.warn("만료된 JWT token 입니다.");
+			return ErrorCode.EXPIRED_TOKEN;
+		} catch (UnsupportedJwtException e) {
+			log.warn("지원되지 않는 JWT 토큰 입니다.");
+			return ErrorCode.UNSUPPORTED_TOKEN;
+		} catch (JwtException | IllegalArgumentException e) {
+			log.warn("유효하지 않는 JWT 입니다.");
+			return ErrorCode.INVALID_TOKEN;
+		}
+	}
+
+	public AuthUser getAuthUser(String token) {
+		Claims claims = extractClaims(token);
+		return new AuthUser(
+			Long.parseLong(claims.getSubject()),
+			claims.get("nickname", String.class),
+			claims.get("email", String.class),
+			UserRole.of(claims.get("userRole", String.class))
+		);
+	}
 }

@@ -2,9 +2,10 @@ package org.example.expert.domain.todo.service;
 
 import lombok.RequiredArgsConstructor;
 
+import org.example.expert.domain.PageResponse;
 import org.example.expert.domain.todo.dto.request.TodoSearchRequest;
 import org.example.expert.global.client.WeatherClient;
-import org.example.expert.global.security.auth.AuthUser;
+import org.example.expert.global.security.AuthUser;
 import org.example.expert.domain.todo.dto.request.TodoSaveRequest;
 import org.example.expert.domain.todo.dto.response.TodoResponse;
 import org.example.expert.domain.todo.dto.response.TodoSaveResponse;
@@ -14,8 +15,6 @@ import org.example.expert.domain.user.dto.response.UserResponse;
 import org.example.expert.domain.user.entity.User;
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
-import org.example.expert.global.util.EscapeUtil;
-import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,14 +49,8 @@ public class TodoService {
         );
     }
 
-    public Page<TodoResponse> getTodos(TodoSearchRequest request) {
-		String keyword = EscapeUtil.escapeKeyword(request.getKeyword());
-		return todoRepository.searchTodos(
-			request.toPageable(),
-			request.getWeather(),
-			keyword,
-			request.getStartDateTime(),
-			request.getEndDateTime());
+    public PageResponse<TodoResponse> getTodos(TodoSearchRequest request) {
+		return PageResponse.from(todoRepository.searchTodos(request));
     }
 
     public TodoResponse getTodo(long todoId) {

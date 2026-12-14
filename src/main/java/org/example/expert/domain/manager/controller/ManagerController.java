@@ -3,7 +3,7 @@ package org.example.expert.domain.manager.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.expert.global.annotation.Auth;
-import org.example.expert.global.security.auth.AuthUser;
+import org.example.expert.global.security.AuthUser;
 import org.example.expert.domain.manager.dto.request.ManagerSaveRequest;
 import org.example.expert.domain.manager.dto.response.ManagerResponse;
 import org.example.expert.domain.manager.dto.response.ManagerSaveResponse;

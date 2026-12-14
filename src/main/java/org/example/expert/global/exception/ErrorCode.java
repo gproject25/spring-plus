@@ -22,9 +22,7 @@ public enum ErrorCode {
 	TOKEN_REQUIRED(HttpStatus.UNAUTHORIZED, "A003", "JWT 토큰이 필요합니다."),
 	EXPIRED_TOKEN(HttpStatus.UNAUTHORIZED, "A004", "만료된 JWT 토큰입니다."),
 	UNSUPPORTED_TOKEN(HttpStatus.BAD_REQUEST, "A005", "지원되지 않는 JWT 토큰입니다."),
-	ADMIN_REQUIRED(HttpStatus.FORBIDDEN, "A006", "관리자 권한이 없습니다."),
-	AUTH_ANNOTATION_MISMATCH(HttpStatus.INTERNAL_SERVER_ERROR, "A007", "@Auth와 AuthUser 타입은 함께 사용되어야 합니다."),
-
+	ACCESS_DENIED(HttpStatus.FORBIDDEN, "A006", "접근 권한이 없습니다."),
 
 	// users
 	DUPLICATE_EMAIL(HttpStatus.CONFLICT, "U001", "이미 가입한 이메일입니다."),
