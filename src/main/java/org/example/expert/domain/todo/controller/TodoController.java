@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.example.expert.domain.PageResponse;
+import org.example.expert.domain.todo.dto.request.TodoStatSearchRequest;
+import org.example.expert.domain.todo.dto.response.TodoSimpleStatResponse;
 import org.example.expert.global.annotation.Auth;
 import org.example.expert.global.security.AuthUser;
 import org.example.expert.domain.todo.dto.request.TodoSaveRequest;
@@ -32,6 +34,11 @@ public class TodoController {
     public ResponseEntity<PageResponse<TodoResponse>> getTodos(@Valid @ModelAttribute TodoSearchRequest request) {
         return ResponseEntity.ok(todoService.getTodos(request));
     }
+
+	@GetMapping("/todos/stat")
+	public ResponseEntity<PageResponse<TodoSimpleStatResponse>> getTodosSimpleStat(@Valid @ModelAttribute TodoStatSearchRequest request) {
+		return ResponseEntity.ok(todoService.getTodosSimpleStat(request));
+	}
 
     @GetMapping("/todos/{todoId}")
     public ResponseEntity<TodoResponse> getTodo(@PathVariable long todoId) {

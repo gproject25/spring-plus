@@ -3,7 +3,9 @@ package org.example.expert.domain.todo.service;
 import lombok.RequiredArgsConstructor;
 
 import org.example.expert.domain.PageResponse;
+import org.example.expert.domain.todo.dto.request.TodoStatSearchRequest;
 import org.example.expert.domain.todo.dto.request.TodoSearchRequest;
+import org.example.expert.domain.todo.dto.response.TodoSimpleStatResponse;
 import org.example.expert.global.client.WeatherClient;
 import org.example.expert.global.security.AuthUser;
 import org.example.expert.domain.todo.dto.request.TodoSaveRequest;
@@ -52,6 +54,10 @@ public class TodoService {
     public PageResponse<TodoResponse> getTodos(TodoSearchRequest request) {
 		return PageResponse.from(todoRepository.searchTodos(request));
     }
+
+	public PageResponse<TodoSimpleStatResponse> getTodosSimpleStat(TodoStatSearchRequest request) {
+		return PageResponse.from(todoRepository.searchSimpleStatTodos(request));
+	}
 
     public TodoResponse getTodo(long todoId) {
         Todo todo = todoRepository.findByIdWithUser(todoId)
