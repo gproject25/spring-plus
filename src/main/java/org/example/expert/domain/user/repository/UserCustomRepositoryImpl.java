@@ -7,13 +7,14 @@ import java.util.List;
 import org.example.expert.domain.user.dto.request.UserSearchRequest;
 import org.example.expert.domain.user.dto.response.UserResponse;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.support.PageableExecutionUtils;
 
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.ComparableExpressionBase;
+import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 
 import lombok.RequiredArgsConstructor;
@@ -40,13 +41,12 @@ public class UserCustomRepositoryImpl implements UserCustomRepository{
 			.limit(request.getSize())
 			.fetch();
 
-		Long total = jpaQueryFactory
+		JPAQuery<Long> countQuery = jpaQueryFactory
 			.select(user.count())
 			.from(user)
-			.where(titleCondition(request.getNickname()))
-			.fetchOne();
+			.where(user.nickname.eq(request.getNickname()));
 
-		return new PageImpl<>(result, pageable, total == null ? 0 : total);
+		return PageableExecutionUtils.getPage(result, pageable, countQuery::fetchOne);
 	}
 
 
