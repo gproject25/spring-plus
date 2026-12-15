@@ -2,6 +2,7 @@ package org.example.expert.domain.auth.service;
 
 import lombok.RequiredArgsConstructor;
 
+import org.example.expert.domain.user.service.UserCacheService;
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
 import org.example.expert.global.security.jwt.JwtUtil;
@@ -23,6 +24,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+	private final UserCacheService userCacheService;
     private final JwtUtil jwtUtil;
 
     @Transactional
@@ -43,6 +45,7 @@ public class AuthService {
                 userRole
         );
         User savedUser = userRepository.save(newUser);
+		userCacheService.clearUserCache(signupRequest.getNickname());
 
         String bearerToken = jwtUtil.createToken(savedUser.getId(), savedUser.getNickname(), savedUser.getEmail(), userRole);
 

@@ -1,6 +1,9 @@
 package org.example.expert.domain.manager.service;
 
 import lombok.RequiredArgsConstructor;
+
+import org.example.expert.domain.log.entity.LogStatus;
+import org.example.expert.domain.log.service.LogService;
 import org.example.expert.global.security.AuthUser;
 import org.example.expert.domain.manager.dto.request.ManagerSaveRequest;
 import org.example.expert.domain.manager.dto.response.ManagerResponse;
@@ -29,34 +32,50 @@ public class ManagerService {
     private final ManagerRepository managerRepository;
     private final UserRepository userRepository;
     private final TodoRepository todoRepository;
+	private final LogService logService;
 
-    @Transactional
-    public ManagerSaveResponse saveManager(AuthUser authUser, long todoId, ManagerSaveRequest managerSaveRequest) {
-        // 일정을 만든 유저
-        User user = User.fromAuthUser(authUser);
-		Todo todo = findTodo(todoId);
+	@Transactional
+	public ManagerSaveResponse saveManager(AuthUser authUser, long todoId, ManagerSaveRequest request) {
+		// 로그에 남기는 값
+		LogStatus status = LogStatus.FAILED;
+		String errorCode = null;
 
-		if (todo.getUser() == null) {
-			throw new BusinessException(ErrorCode.TODO_USER_NOT_FOUND);
+		try {
+			// 일정을 만든 유저
+			User user = User.fromAuthUser(authUser);
+			Todo todo = findTodo(todoId);
+
+			if (todo.getUser() == null) {
+				throw new BusinessException(ErrorCode.TODO_USER_NOT_FOUND);
+			}
+			if (!ObjectUtils.nullSafeEquals(user.getId(), todo.getUser().getId())) {
+				throw new BusinessException(ErrorCode.NOT_TODO_OWNER);
+			}
+
+			User managerUser = userRepository.findById(request.getManagerUserId())
+				.orElseThrow(() -> new BusinessException(ErrorCode.MANAGER_USER_NOT_FOUND));
+
+			if (ObjectUtils.nullSafeEquals(user.getId(), managerUser.getId())) {
+				throw new BusinessException(ErrorCode.CANNOT_ASSIGN_SELF);
+			}
+
+			Manager newManagerUser = new Manager(managerUser, todo);
+			Manager savedManagerUser = managerRepository.saveAndFlush(newManagerUser);
+
+			status = LogStatus.SUCCESS;
+
+			return new ManagerSaveResponse(
+				savedManagerUser.getId(),
+				new UserResponse(managerUser.getId(), managerUser.getNickname(), managerUser.getEmail())
+			);
+		} catch (BusinessException e) {
+			errorCode = e.getErrorCode().getCode();
+			throw e;
+		} finally {
+			// 성공/실패와 상관없이 저장
+			logService.saveManagerLog(authUser.getId(), authUser.getNickname(), request.getManagerUserId(), todoId, status, errorCode);
 		}
-		if (!ObjectUtils.nullSafeEquals(user.getId(), todo.getUser().getId())) {
-			throw new BusinessException(ErrorCode.NOT_TODO_OWNER);
-		}
-        User managerUser = userRepository.findById(managerSaveRequest.getManagerUserId())
-                .orElseThrow(() -> new BusinessException(ErrorCode.MANAGER_USER_NOT_FOUND));
-
-        if (ObjectUtils.nullSafeEquals(user.getId(), managerUser.getId())) {
-            throw new BusinessException(ErrorCode.CANNOT_ASSIGN_SELF);
-        }
-
-        Manager newManagerUser = new Manager(managerUser, todo);
-        Manager savedManagerUser = managerRepository.save(newManagerUser);
-
-        return new ManagerSaveResponse(
-                savedManagerUser.getId(),
-                new UserResponse(managerUser.getId(), managerUser.getNickname(), managerUser.getEmail())
-        );
-    }
+	}
 
     public List<ManagerResponse> getManagers(long todoId) {
 		Todo todo = findTodo(todoId);

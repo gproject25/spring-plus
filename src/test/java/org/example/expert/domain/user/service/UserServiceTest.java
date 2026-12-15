@@ -44,9 +44,9 @@ class UserServiceTest {
 		UserResponse response = userService.getUser(userId);
 
 		// then
-		assertThat(response.getId()).isEqualTo(userId);
-		assertThat(response.getNickname()).isEqualTo("닉네임");
-		assertThat(response.getEmail()).isEqualTo("test@test.com");
+		assertThat(response.id()).isEqualTo(userId);
+		assertThat(response.nickname()).isEqualTo("닉네임");
+		assertThat(response.email()).isEqualTo("test@test.com");
 	}
 
 	@Test

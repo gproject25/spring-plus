@@ -4,19 +4,13 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
-@Getter
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-public class PageResponse<T> {
-	private final List<T> content;
-	private final int page;
-	private final int size;
-	private final long totalElements;
-	private final int totalPages;
-
+public record PageResponse<T>(
+	List<T> content,
+	int page,
+	int size,
+	long totalElements,
+	int totalPages
+) {
 	public static <T> PageResponse<T> from(Page<T> page) {
 		return new PageResponse<>(
 			page.getContent(),

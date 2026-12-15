@@ -2,6 +2,8 @@ package org.example.expert.domain.user.service;
 
 import lombok.RequiredArgsConstructor;
 
+import org.example.expert.domain.PageResponse;
+import org.example.expert.domain.user.dto.request.UserSearchRequest;
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
 import org.example.expert.global.security.PasswordEncoder;
@@ -19,8 +21,9 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+	private final UserCacheService userCacheService;
 
-    public UserResponse getUser(long userId) {
+	public UserResponse getUser(long userId) {
         User user = findUser(userId);
         return new UserResponse(user.getId(), user.getNickname(), user.getEmail());
     }
@@ -41,6 +44,21 @@ public class UserService {
 
         user.changePassword(passwordEncoder.encode(userChangePasswordRequest.getNewPassword()));
     }
+
+	public PageResponse<UserResponse> searchUsers(UserSearchRequest request) {
+
+		// 1. 캐시 확인 -> 있면 DB 조회 X
+		PageResponse<UserResponse> cached = userCacheService.getUserCache(request);
+		if(cached != null) {
+			return cached;
+		}
+
+		// 2. 없으면 조회 후 캐시에 저장
+		PageResponse<UserResponse> result = PageResponse.from(userRepository.searchUsers(request));
+		userCacheService.saveUserCache(request, result);
+
+		return result;
+	}
 
 	// ============  helper ==============
 	private User findUser(long userId) {

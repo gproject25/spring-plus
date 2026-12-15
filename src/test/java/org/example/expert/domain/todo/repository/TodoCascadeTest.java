@@ -1,20 +1,26 @@
 package org.example.expert.domain.todo.repository;
 
 import jakarta.persistence.EntityManager;
+
+import org.example.expert.domain.comment.service.CommentService;
 import org.example.expert.domain.manager.entity.Manager;
 import org.example.expert.domain.todo.entity.Todo;
 import org.example.expert.domain.user.entity.User;
 import org.example.expert.domain.user.enums.UserRole;
+import org.example.expert.global.config.PersistenceConfig;
+import org.example.expert.global.config.QuerydslConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.Import;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DataJpaTest
+@DataJpaTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
+@Import({CommentService.class, QuerydslConfig.class, PersistenceConfig.class})
 class TodoCascadeTest {
 
 	@Autowired

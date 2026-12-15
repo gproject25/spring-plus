@@ -8,13 +8,14 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum ErrorCode {
-	// common
-	REQUEST_FORMAT_INVALID(HttpStatus.BAD_REQUEST, "C001", "잘못된 요청 형식입니다."),
-	INVALID_INPUT(HttpStatus.BAD_REQUEST, "C002", "입력값이 올바르지 않습니다."),
-	INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "C003", "서버 내부 오류가 발생했습니다."),
-	REQUEST_URL_INVALID(HttpStatus.NOT_FOUND, "C004", "URL 경로가 잘못되었습니다."),
-	METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "C005", "지원하지 않는 HTTP 메서드입니다."),
-	DATA_INTEGRITY_VIOLATION(HttpStatus.CONFLICT, "C006", "데이터 무결성 위반이 발생했습니다."),
+
+	// global
+	REQUEST_FORMAT_INVALID(HttpStatus.BAD_REQUEST, "G001", "잘못된 요청 형식입니다."),
+	INVALID_INPUT(HttpStatus.BAD_REQUEST, "G002", "입력값이 올바르지 않습니다."),
+	INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "G003", "서버 내부 오류가 발생했습니다."),
+	REQUEST_URL_INVALID(HttpStatus.NOT_FOUND, "G004", "URL 경로가 잘못되었습니다."),
+	METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "G005", "지원하지 않는 HTTP 메서드입니다."),
+	DATA_INTEGRITY_VIOLATION(HttpStatus.CONFLICT, "G006", "데이터 무결성 위반이 발생했습니다."),
 
 	// auth
 	INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "A001", "이메일 또는 비밀번호가 올바르지 않습니다."),
@@ -47,7 +48,13 @@ public enum ErrorCode {
 	// weather
 	WEATHER_API_FAILED(HttpStatus.BAD_GATEWAY, "W001", "날씨 데이터를 가져오는데 실패했습니다."),
 	WEATHER_DATA_EMPTY(HttpStatus.BAD_GATEWAY, "W002", "날씨 데이터가 없습니다."),
-	WEATHER_NOT_FOUND_TODAY(HttpStatus.BAD_GATEWAY, "W003", "오늘에 해당하는 날씨 데이터를 찾을 수 없습니다.")
+	WEATHER_NOT_FOUND_TODAY(HttpStatus.BAD_GATEWAY, "W003", "오늘에 해당하는 날씨 데이터를 찾을 수 없습니다."),
+
+
+	// chat room
+	CHAT_ROOM_NOT_FOUND(HttpStatus.NOT_FOUND, "CR001", "채팅방을 찾을 수 없습니다."),
+
+
 
 	;
 
