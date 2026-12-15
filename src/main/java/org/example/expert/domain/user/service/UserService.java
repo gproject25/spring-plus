@@ -21,8 +21,9 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+	private final UserCacheService userCacheService;
 
-    public UserResponse getUser(long userId) {
+	public UserResponse getUser(long userId) {
         User user = findUser(userId);
         return new UserResponse(user.getId(), user.getNickname(), user.getEmail());
     }
@@ -45,7 +46,18 @@ public class UserService {
     }
 
 	public PageResponse<UserResponse> searchUsers(UserSearchRequest request) {
-		return PageResponse.from(userRepository.searchUsers(request));
+
+		// 1. 캐시 확인 -> 있면 DB 조회 X
+		PageResponse<UserResponse> cached = userCacheService.getUserCache(request);
+		if(cached != null) {
+			return cached;
+		}
+
+		// 2. 없으면 조회 후 캐시에 저장
+		PageResponse<UserResponse> result = PageResponse.from(userRepository.searchUsers(request));
+		userCacheService.saveUserCache(request, result);
+
+		return result;
 	}
 
 	// ============  helper ==============
