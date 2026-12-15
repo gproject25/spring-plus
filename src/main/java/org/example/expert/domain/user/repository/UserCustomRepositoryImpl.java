@@ -44,7 +44,7 @@ public class UserCustomRepositoryImpl implements UserCustomRepository{
 		JPAQuery<Long> countQuery = jpaQueryFactory
 			.select(user.count())
 			.from(user)
-			.where(user.nickname.eq(request.getNickname()));
+			.where(titleCondition(request.getNickname()));
 
 		return PageableExecutionUtils.getPage(result, pageable, countQuery::fetchOne);
 	}
