@@ -36,8 +36,6 @@ public class UserService {
 			throw new BusinessException(ErrorCode.INVALID_PASSWORD);
 		}
 
-		validateNewPassword(userChangePasswordRequest);
-
 		if (passwordEncoder.matches(userChangePasswordRequest.getNewPassword(), user.getPassword())) {
 			throw new BusinessException(ErrorCode.DUPLICATE_PASSWORD);
 		}
@@ -64,12 +62,4 @@ public class UserService {
 	private User findUser(long userId) {
 		return userRepository.findById(userId).orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 	}
-
-    private static void validateNewPassword(UserChangePasswordRequest userChangePasswordRequest) {
-        if (userChangePasswordRequest.getNewPassword().length() < 8 ||
-                !userChangePasswordRequest.getNewPassword().matches(".*\\d.*") ||
-                !userChangePasswordRequest.getNewPassword().matches(".*[A-Z].*")) {
-            throw new BusinessException(ErrorCode.CANNOT_CREATE_PASSWORD);
-        }
-    }
 }
