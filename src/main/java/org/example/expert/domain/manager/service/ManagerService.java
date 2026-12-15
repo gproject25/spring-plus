@@ -59,6 +59,11 @@ public class ManagerService {
 				throw new BusinessException(ErrorCode.CANNOT_ASSIGN_SELF);
 			}
 
+			// 중복 요청 처리
+			if (managerRepository.existsByTodoIdAndUserId(todo.getId(), managerUser.getId())) {
+				throw new BusinessException(ErrorCode.DUPLICATE_MANAGER);
+			}
+
 			Manager newManagerUser = new Manager(managerUser, todo);
 			Manager savedManagerUser = managerRepository.saveAndFlush(newManagerUser);
 
