@@ -35,7 +35,7 @@ public class UserCustomRepositoryImpl implements UserCustomRepository{
 				user.email
 			))
 			.from(user)
-			.where(titleCondition(request.getNickname()))
+			.where(nicknameCondition(request.getNickname()))
 			.orderBy(orderBy(request))
 			.offset(pageable.getOffset())
 			.limit(request.getSize())
@@ -44,7 +44,7 @@ public class UserCustomRepositoryImpl implements UserCustomRepository{
 		JPAQuery<Long> countQuery = jpaQueryFactory
 			.select(user.count())
 			.from(user)
-			.where(titleCondition(request.getNickname()));
+			.where(nicknameCondition(request.getNickname()));
 
 		return PageableExecutionUtils.getPage(result, pageable, countQuery::fetchOne);
 	}
@@ -52,7 +52,7 @@ public class UserCustomRepositoryImpl implements UserCustomRepository{
 
 	// ===================================== CONDITIONS ============================================
 
-	private BooleanExpression titleCondition(String nickname) {
+	private BooleanExpression nicknameCondition(String nickname) {
 		return nickname != null ? user.nickname.eq(nickname) : null;
 	}
 
