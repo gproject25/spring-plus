@@ -1,0 +1,83 @@
+package org.example.expert.domain.user.repository;
+
+import static org.example.expert.domain.user.entity.QUser.*;
+
+import java.util.List;
+
+import org.example.expert.domain.user.dto.request.UserSearchRequest;
+import org.example.expert.domain.user.dto.response.UserResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+
+import com.querydsl.core.types.OrderSpecifier;
+import com.querydsl.core.types.Projections;
+import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.ComparableExpressionBase;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+public class UserCustomRepositoryImpl implements UserCustomRepository{
+
+	private final JPAQueryFactory jpaQueryFactory;
+
+	@Override
+	public Page<UserResponse> searchUsers(UserSearchRequest request) {
+		Pageable pageable = request.toPageable();
+
+		List<UserResponse> result = jpaQueryFactory
+			.select(Projections.constructor(UserResponse.class,
+				user.id,
+				user.nickname,
+				user.email
+			))
+			.from(user)
+			.where(titleCondition(request.getNickname()))
+			.orderBy(orderBy(request))
+			.offset(pageable.getOffset())
+			.limit(request.getSize())
+			.fetch();
+
+		Long total = jpaQueryFactory
+			.select(user.count())
+			.from(user)
+			.where(titleCondition(request.getNickname()))
+			.fetchOne();
+
+		return new PageImpl<>(result, pageable, total == null ? 0 : total);
+	}
+
+
+	// ===================================== CONDITIONS ============================================
+
+	private BooleanExpression titleCondition(String nickname) {
+		return nickname != null ? user.nickname.eq(nickname) : null;
+	}
+
+	// =============================================================================================
+
+
+
+	// ======================================= SORTING =============================================
+
+	private OrderSpecifier<?>[] orderBy(UserSearchRequest request) {
+		String sortBy = request.getSortBy();
+
+		ComparableExpressionBase<?> path = switch (sortBy) {
+			case "CREATED" -> user.createdAt;
+			case "MODIFIED" -> user.modifiedAt;
+			case "NICKNAME" -> user.nickname;
+			default -> user.id;
+		};
+
+		OrderSpecifier<?> primary = request.isAscending() ? path.asc() : path.desc();
+
+		return path == user.id
+			? new OrderSpecifier<?>[]{primary}
+			: new OrderSpecifier<?>[]{primary, user.id.asc()};
+	}
+
+	// =============================================================================================
+}

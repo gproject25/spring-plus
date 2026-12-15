@@ -2,6 +2,8 @@ package org.example.expert.domain.user.service;
 
 import lombok.RequiredArgsConstructor;
 
+import org.example.expert.domain.PageResponse;
+import org.example.expert.domain.user.dto.request.UserSearchRequest;
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
 import org.example.expert.global.security.PasswordEncoder;
@@ -41,6 +43,10 @@ public class UserService {
 
         user.changePassword(passwordEncoder.encode(userChangePasswordRequest.getNewPassword()));
     }
+
+	public PageResponse<UserResponse> searchUsers(UserSearchRequest request) {
+		return PageResponse.from(userRepository.searchUsers(request));
+	}
 
 	// ============  helper ==============
 	private User findUser(long userId) {
