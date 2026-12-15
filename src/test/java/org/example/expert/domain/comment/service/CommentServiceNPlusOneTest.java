@@ -6,6 +6,8 @@ import org.example.expert.domain.comment.entity.Comment;
 import org.example.expert.domain.todo.entity.Todo;
 import org.example.expert.domain.user.entity.User;
 import org.example.expert.domain.user.enums.UserRole;
+import org.example.expert.global.config.PersistenceConfig;
+import org.example.expert.global.config.QuerydslConfig;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
 import java.util.List;
@@ -20,7 +23,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
-@Import(CommentService.class)
+@Import({CommentService.class, QuerydslConfig.class, PersistenceConfig.class})
 class CommentServiceNPlusOneTest {
 
 	@Autowired
@@ -65,7 +68,7 @@ class CommentServiceNPlusOneTest {
 		// then
 		assertThat(result).hasSize(3);
 		assertThat(result)
-			.extracting(r -> r.getUser().getNickname())
+			.extracting(r -> r.getUser().nickname())
 			.containsExactlyInAnyOrder("user1", "user2", "user3");
 
 		assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);

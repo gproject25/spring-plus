@@ -58,8 +58,8 @@ public class TodoServiceTest {
 		assertThat(response.getTitle()).isEqualTo("제목");
 		assertThat(response.getContents()).isEqualTo("내용");
 		assertThat(response.getWeather()).isEqualTo("Sunny");
-		assertThat(response.getUser().getId()).isEqualTo(1L);
-		assertThat(response.getUser().getEmail()).isEqualTo("test@test.com");
+		assertThat(response.getUser().id()).isEqualTo(1L);
+		assertThat(response.getUser().email()).isEqualTo("test@test.com");
 
 		verify(todoRepository).save(any(Todo.class));
 	}
@@ -83,16 +83,16 @@ public class TodoServiceTest {
 		PageResponse<TodoSimpleStatResponse> response = todoService.getTodosSimpleStat(request);
 
 		// then
-		assertThat(response.getContent()).hasSize(2);
-		assertThat(response.getContent().get(0).getTitle()).isEqualTo("운동하기");
-		assertThat(response.getContent().get(0).getManagerCount()).isEqualTo(2);
-		assertThat(response.getContent().get(0).getCommentCount()).isEqualTo(3);
-		assertThat(response.getContent().get(0).getManagers()).containsExactly("엘리스", "밥");
+		assertThat(response.content()).hasSize(2);
+		assertThat(response.content().get(0).getTitle()).isEqualTo("운동하기");
+		assertThat(response.content().get(0).getManagerCount()).isEqualTo(2);
+		assertThat(response.content().get(0).getCommentCount()).isEqualTo(3);
+		assertThat(response.content().get(0).getManagers()).containsExactly("엘리스", "밥");
 
-		assertThat(response.getPage()).isEqualTo(2);
-		assertThat(response.getSize()).isEqualTo(2);
-		assertThat(response.getTotalElements()).isEqualTo(5);
-		assertThat(response.getTotalPages()).isEqualTo(3);
+		assertThat(response.page()).isEqualTo(2);
+		assertThat(response.size()).isEqualTo(2);
+		assertThat(response.totalElements()).isEqualTo(5);
+		assertThat(response.totalPages()).isEqualTo(3);
 
 		verify(todoRepository).searchSimpleStatTodos(request);
 	}
