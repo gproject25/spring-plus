@@ -7,7 +7,6 @@ import org.example.expert.domain.chat.dto.response.ChatMessageResponse;
 import org.example.expert.domain.chat.dto.response.ChatRoomResponse;
 import org.example.expert.domain.chat.service.ChatRoomService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,7 +21,6 @@ import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@Validated
 @RequestMapping("/chat/rooms")
 @RequiredArgsConstructor
 public class ChatRoomController {

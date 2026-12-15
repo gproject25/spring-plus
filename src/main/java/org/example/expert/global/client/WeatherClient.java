@@ -7,6 +7,7 @@ import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -27,8 +28,7 @@ public class WeatherClient {
     }
 
     public String getTodayWeather() {
-        ResponseEntity<WeatherDto[]> responseEntity =
-                restTemplate.getForEntity(buildWeatherApiUri(), WeatherDto[].class);
+        ResponseEntity<WeatherDto[]> responseEntity = requestWeather();
 
 		if (!HttpStatus.OK.equals(responseEntity.getStatusCode())) {
 			log.error("날씨 API 호출 실패. 상태 코드: {}", responseEntity.getStatusCode());
@@ -51,6 +51,16 @@ public class WeatherClient {
 
 		log.warn("오늘({})에 해당하는 날씨 데이터가 없습니다. 응답 데이터 수: {}", today, weatherArray.length);
         throw new BusinessException(ErrorCode.WEATHER_NOT_FOUND_TODAY);
+    }
+
+    // 4xx/5xx 응답, 연결 실패 등 RestTemplate 예외를 WEATHER_API_FAILED로 변환
+    private ResponseEntity<WeatherDto[]> requestWeather() {
+        try {
+            return restTemplate.getForEntity(buildWeatherApiUri(), WeatherDto[].class);
+        } catch (RestClientException e) {
+            log.error("날씨 API 호출 실패", e);
+            throw new BusinessException(ErrorCode.WEATHER_API_FAILED);
+        }
     }
 
     private URI buildWeatherApiUri() {

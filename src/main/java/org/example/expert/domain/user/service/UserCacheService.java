@@ -40,8 +40,9 @@ public class UserCacheService {
 
 	// ================= Helper =====================
 	private String createKey(UserSearchRequest request) {
-		return CACHE_USER_PREFIX + request.getNickname() + ":" + request.getPage() + ":" + request.getSize();
+		return CACHE_USER_PREFIX + request.getNickname() + ":" + request.getPage() + ":" + request.getSize()
+			+ ":" + request.getSortBy() + ":" + request.getSortOrder();
 
-		// 예) userSearch:alice:1:10
+		// 예) userSearch:alice:1:10:ID:ASC
 	}
 }

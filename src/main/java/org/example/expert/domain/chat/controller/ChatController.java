@@ -7,13 +7,14 @@ import org.example.expert.domain.chat.service.ChatMessageService;
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
 import org.example.expert.global.exception.ErrorResponse;
+import org.springframework.messaging.converter.MessageConversionException;
 import org.springframework.messaging.handler.annotation.MessageExceptionHandler;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.messaging.handler.annotation.support.MethodArgumentNotValidException;
 import org.springframework.messaging.simp.annotation.SendToUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,6 +47,13 @@ public class ChatController {
 	@SendToUser("/queue/errors")
 	public ErrorResponse handleValidationException(MethodArgumentNotValidException e) {
 		return new ErrorResponse(ErrorCode.INVALID_INPUT);
+	}
+
+	// JSON 파싱 실패 등 메시지 형식 오류
+	@MessageExceptionHandler(MessageConversionException.class)
+	@SendToUser("/queue/errors")
+	public ErrorResponse handleMessageConversionException(MessageConversionException e) {
+		return new ErrorResponse(ErrorCode.REQUEST_FORMAT_INVALID);
 	}
 
 	@MessageExceptionHandler(Exception.class)
