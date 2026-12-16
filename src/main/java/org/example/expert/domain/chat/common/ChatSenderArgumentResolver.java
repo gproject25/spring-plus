@@ -31,7 +31,7 @@ public class ChatSenderArgumentResolver implements HandlerMethodArgumentResolver
 			throw new BusinessException(ErrorCode.TOKEN_REQUIRED);
 		}
 
-		String alias = (String) attributes.get(ChatPrefix.ALIAS_ATTRIBUTE);
+		String alias = (String) attributes.get(ChatStompConstants.ALIAS_ATTRIBUTE);
 		return new ChatSender(authUser, alias);
 	}
 }

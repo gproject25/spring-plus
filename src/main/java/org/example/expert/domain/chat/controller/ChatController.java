@@ -1,6 +1,6 @@
 package org.example.expert.domain.chat.controller;
 
-import org.example.expert.domain.chat.common.ChatPrefix;
+import org.example.expert.domain.chat.common.ChatStompConstants;
 import org.example.expert.domain.chat.common.ChatSender;
 import org.example.expert.domain.chat.dto.request.ChatMessageRequest;
 import org.example.expert.domain.chat.dto.request.TypingRequest;
@@ -39,26 +39,26 @@ public class ChatController {
 
 	// ===== 에러는 보낸 사람에게만: /user/queue/errors =====
 	@MessageExceptionHandler(BusinessException.class)
-	@SendToUser(ChatPrefix.ERROR_QUEUE)
+	@SendToUser(ChatStompConstants.ERROR_QUEUE)
 	public ErrorResponse handleBusinessException(BusinessException e) {
 		return new ErrorResponse(e.getErrorCode());
 	}
 
 	@MessageExceptionHandler(MethodArgumentNotValidException.class)
-	@SendToUser(ChatPrefix.ERROR_QUEUE)
+	@SendToUser(ChatStompConstants.ERROR_QUEUE)
 	public ErrorResponse handleValidationException(MethodArgumentNotValidException e) {
 		return new ErrorResponse(ErrorCode.INVALID_INPUT);
 	}
 
 	// JSON 파싱 실패 등 메시지 형식 오류
 	@MessageExceptionHandler(MessageConversionException.class)
-	@SendToUser(ChatPrefix.ERROR_QUEUE)
+	@SendToUser(ChatStompConstants.ERROR_QUEUE)
 	public ErrorResponse handleMessageConversionException(MessageConversionException e) {
 		return new ErrorResponse(ErrorCode.REQUEST_FORMAT_INVALID);
 	}
 
 	@MessageExceptionHandler(Exception.class)
-	@SendToUser(ChatPrefix.ERROR_QUEUE)
+	@SendToUser(ChatStompConstants.ERROR_QUEUE)
 	public ErrorResponse handleException(Exception e) {
 		log.error("[WS - ERROR]", e);
 		return new ErrorResponse(ErrorCode.INTERNAL_SERVER_ERROR);

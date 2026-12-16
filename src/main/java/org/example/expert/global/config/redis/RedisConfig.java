@@ -1,6 +1,6 @@
 package org.example.expert.global.config.redis;
 
-import org.example.expert.domain.chat.common.ChatPrefix;
+import org.example.expert.domain.chat.common.ChatStompConstants;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -24,7 +24,7 @@ public class RedisConfig {
 
 		container.addMessageListener(
 			chatRedisSubscriber,	// 메시지가 도착하면 chatRedisSubscriber.onMessage에서 처리
-			new PatternTopic(ChatPrefix.CHANNEL_PREFIX + "*")); //stomp:* 형식인 체널에만 적용
+			new PatternTopic(ChatStompConstants.CHANNEL_PREFIX + "*")); //stomp:* 형식인 체널에만 적용
 		return container;
 	}
 
