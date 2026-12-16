@@ -19,7 +19,9 @@ public class Todo extends Timestamped {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(length = 255)
     private String title;
+    @Column(length = 1000)
     private String contents;
     private String weather;
 

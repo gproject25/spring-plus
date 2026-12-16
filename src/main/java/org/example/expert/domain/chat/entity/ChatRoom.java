@@ -22,7 +22,7 @@ public class ChatRoom extends Timestamped {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private long id;
 
-	@Column(nullable = false)
+	@Column(nullable = false, length = 50)
 	private String name;
 
 	public ChatRoom(String name) {
