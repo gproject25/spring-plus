@@ -9,6 +9,7 @@ import org.example.expert.global.security.jwt.JwtUtil;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessagingException;
+import org.springframework.messaging.simp.SimpMessageType;
 import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
@@ -64,7 +65,9 @@ public class StompAuthInterceptor implements ChannelInterceptor {
 		}
 
 		// 클라이언트가 Broker 주소(/sub, /queue)로 직접 보내는 메시지 차단
-		if (command == StompCommand.SEND && !ChatStompConstants.isAppDestination(accessor.getDestination())) {
+		// 클라이언트가 보낸 MESSAGE 프레임도 Broker 가 전송하므로, SEND 가 아닌 메시지 타입으로 확인해야 함
+		if (accessor.getMessageType() == SimpMessageType.MESSAGE
+			&& !ChatStompConstants.isAppDestination(accessor.getDestination())) {
 			throw new MessagingException("메시지를 보낼 수 없는 주소입니다.");
 		}
 		return message;

@@ -8,7 +8,6 @@ import org.example.expert.domain.auth.dto.request.SignupRequest;
 import org.example.expert.domain.user.entity.User;
 import org.example.expert.domain.user.enums.UserRole;
 import org.example.expert.domain.user.repository.UserRepository;
-import org.example.expert.domain.user.service.UserCacheService;
 import org.example.expert.global.security.PasswordEncoder;
 import org.example.expert.global.security.jwt.JwtUtil;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +17,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
@@ -27,7 +27,7 @@ class AuthServiceTest {
 	@Mock
 	private PasswordEncoder passwordEncoder;
 	@Mock
-	private UserCacheService userCacheService;
+	private ApplicationEventPublisher eventPublisher;
 	@Mock
 	private JwtUtil jwtUtil;
 	@InjectMocks
