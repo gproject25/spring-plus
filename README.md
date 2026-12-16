@@ -64,6 +64,41 @@ Todo 관리 API 에 인증·검색·실시간 채팅·대용량 데이터 처리
 6. **모든 서버로 전달:** Redis 가 이 채널을 구독 중인 모든 서버의 `ChatRedisSubscriber` 에게 메시지를 전달합니다.
 7. **Broker 로 전달:** 각 서버의 `ChatRedisSubscriber` 가 메시지를 자신의 SimpleBroker 로 전달합니다 (`convertAndSend`).
 8. **메시지 도착:** SimpleBroker 가 `/sub/chat/{roomId}` 를 구독 중인 클라이언트에게 메시지를 보내며. 클라이언트 A 와 B 가 서로 다른 서버에 연결되어 있어도 같은 메시지를 받습니다.
+
+### 핵심 로직
+#### 1. Stomp 설정 (WebSocketConfig)
+```java
+registry.addEndpoint("/ws").withSockJS();           // 연결 엔드포인트
+
+registry.enableSimpleBroker("/sub", "/queue");      // 구독 prefix
+registry.setApplicationDestinationPrefixes("/pub"); // 발행/전송 prefix
+```
+
+- 발행: `/pub/chat.send` → `@MessageMapping("/chat.send")`
+- 구독: `/sub/chat/{roomId}`
+
+#### 2. Redis 발행 (ChatRedisPublisher)
+
+```java
+// DB 커밋 후 Redis 채널 "stomp:/sub/chat/{roomId}" 로 발행
+redisTemplate.convertAndSend(CHANNEL_PREFIX + destination, json);
+```
+
+#### 3. Redis 구독 -> 접속자에게 전달 (ChatRedisSubscriber)
+
+```java
+// 모든 서버가 stomp:* 채널을 구독
+container.addMessageListener(subscriber, new PatternTopic(CHANNEL_PREFIX + "*"));
+```
+
+```java
+// 수신한 메시지를 이 서버에 연결된 구독자에게 전달
+String destination = channel.substring(CHANNEL_PREFIX.length()); // Destination = "/sub/chat/{roomId}"
+messagingTemplate.convertAndSend(destination, payload); 
+```
+
+서버 1 이 메시지를 Redis 로 발행하면, Redis Channel를 구독 중인 모든 서버가 받아서 각자 연결된 클라이언트에게 전달합니다. 어느 서버에 연결돼 있든 같은 채팅방의 모든 접속자가 메시지를 받을 수 있습니다.
+
 ---
 
 ## 대용량 데이터 처리
