@@ -20,6 +20,4 @@ public class SignupRequest {
     @NotBlank
 	@ValidPassword
     private String password;
-    @NotBlank
-    private String userRole;
 }

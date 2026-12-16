@@ -424,10 +424,6 @@
             <div><div class="label">닉네임</div><input id="suNickname" required></div>
             <div><div class="label">이메일</div><input id="suEmail" type="email" autocomplete="username" required></div>
             <div><div class="label">비밀번호</div><input id="suPassword" type="password" autocomplete="new-password" required></div>
-            <div>
-                <div class="label">권한</div>
-                <select id="suRole"><option value="USER">USER</option><option value="ADMIN">ADMIN</option></select>
-            </div>
             <button class="btn-primary full" type="submit">가입하고 시작하기</button>
         </form>
     </div>
@@ -821,8 +817,7 @@
             const res = await api('POST', PATHS.signup, {
                 nickname: $('suNickname').value,
                 email: $('suEmail').value,
-                password: $('suPassword').value,
-                userRole: $('suRole').value
+                password: $('suPassword').value
             });
             toast('가입 완료!', '바로 로그인했어요', 'ok');
             startSession(res.bearerToken);

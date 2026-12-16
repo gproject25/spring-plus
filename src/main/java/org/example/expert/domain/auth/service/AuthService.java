@@ -36,13 +36,12 @@ public class AuthService {
 
         String encodedPassword = passwordEncoder.encode(signupRequest.getPassword());
 
-        UserRole userRole = UserRole.of(signupRequest.getUserRole());
 
         User newUser = new User(
 				signupRequest.getNickname(),
                 signupRequest.getEmail(),
                 encodedPassword,
-                userRole
+				UserRole.USER
         );
         User savedUser = userRepository.save(newUser);
 		userCacheService.clearUserCache(signupRequest.getNickname());

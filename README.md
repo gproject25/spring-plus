@@ -101,8 +101,12 @@ count 쿼리 생략 경우에는 캐시가 없는 첫 요청(Cache Miss)에서�
 # Redis
 docker run -d --name redis -p 6379:6379 redis
  
-# 환경 변수
-DB_USERNAME=... DB_PASSWORD=... JWT_SECRET_KEY=...
+# MySQL (localhost:3306) 데이터베이스 생성, nbcam_perf 는 성능 실험용
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS nbcam; CREATE DATABASE IF NOT EXISTS nbcam_perf;"
+ 
+export DB_USERNAME=...
+export DB_PASSWORD=...
+export JWT_SECRET_KEY=$(openssl rand -base64 32)
  
 # 실행 (성능 실험은 perf 프로필)
 ./gradlew bootRun

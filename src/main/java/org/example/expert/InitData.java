@@ -20,7 +20,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
-@Profile("!perf)")
+@Profile("!perf")
 @Component
 @RequiredArgsConstructor
 public class InitData {
