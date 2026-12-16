@@ -23,8 +23,8 @@
 
 | 필드 | 타입 | 필수 | 설명 |
 |------|------|------|------|
-| `title` | String | O | 제목 |
-| `contents` | String | O | 내용 |
+| `title` | String | O | 제목 (255자 이하) |
+| `contents` | String | O | 내용 (1000자 이하) |
 
 ```json
 {
