@@ -6,7 +6,7 @@ import org.example.expert.domain.PageResponse;
 import org.example.expert.domain.user.dto.request.UserSearchRequest;
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
-import org.example.expert.global.security.PasswordEncoder;
+import org.example.expert.global.security.password.PasswordEncoder;
 import org.example.expert.domain.user.dto.request.UserChangePasswordRequest;
 import org.example.expert.domain.user.dto.response.UserResponse;
 import org.example.expert.domain.user.entity.User;

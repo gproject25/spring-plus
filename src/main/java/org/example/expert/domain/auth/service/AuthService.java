@@ -2,11 +2,11 @@ package org.example.expert.domain.auth.service;
 
 import lombok.RequiredArgsConstructor;
 
-import org.example.expert.domain.user.service.UserCacheService;
+import org.example.expert.domain.user.event.UserSignedUpEvent;
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
 import org.example.expert.global.security.jwt.JwtUtil;
-import org.example.expert.global.security.PasswordEncoder;
+import org.example.expert.global.security.password.PasswordEncoder;
 import org.example.expert.domain.auth.dto.request.SigninRequest;
 import org.example.expert.domain.auth.dto.request.SignupRequest;
 import org.example.expert.domain.auth.dto.response.SigninResponse;
@@ -14,6 +14,7 @@ import org.example.expert.domain.auth.dto.response.SignupResponse;
 import org.example.expert.domain.user.entity.User;
 import org.example.expert.domain.user.enums.UserRole;
 import org.example.expert.domain.user.repository.UserRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +25,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-	private final UserCacheService userCacheService;
+	private final ApplicationEventPublisher eventPublisher;
     private final JwtUtil jwtUtil;
 
     @Transactional
@@ -36,18 +37,16 @@ public class AuthService {
 
         String encodedPassword = passwordEncoder.encode(signupRequest.getPassword());
 
-        UserRole userRole = UserRole.of(signupRequest.getUserRole());
-
         User newUser = new User(
 				signupRequest.getNickname(),
                 signupRequest.getEmail(),
                 encodedPassword,
-                userRole
+				UserRole.USER
         );
         User savedUser = userRepository.save(newUser);
-		userCacheService.clearUserCache(signupRequest.getNickname());
+		eventPublisher.publishEvent(new UserSignedUpEvent(savedUser.getNickname()));
 
-        String bearerToken = jwtUtil.createToken(savedUser.getId(), savedUser.getNickname(), savedUser.getEmail(), userRole);
+        String bearerToken = jwtUtil.createToken(savedUser.getId(), savedUser.getNickname(), savedUser.getEmail(), UserRole.USER);
 
         return new SignupResponse(bearerToken);
     }

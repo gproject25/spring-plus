@@ -1,5 +1,6 @@
 package org.example.expert.global.config.redis;
 
+import org.example.expert.domain.chat.common.ChatStompConstants;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
@@ -12,8 +13,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ChatRedisPublisher {
 
-	public static final String CHANNEL_PREFIX = "stomp:";
-
 	private final StringRedisTemplate redisTemplate;
 	private final ObjectMapper objectMapper;
 
@@ -22,7 +21,7 @@ public class ChatRedisPublisher {
 	public void publish(String destination, Object payload) {
 		try{
 			// redis channel으로 stomp:/sub/chat/1을 publish
-			redisTemplate.convertAndSend(CHANNEL_PREFIX + destination, objectMapper.writeValueAsString(payload));
+			redisTemplate.convertAndSend(ChatStompConstants.CHANNEL_PREFIX + destination, objectMapper.writeValueAsString(payload));
 		} catch(JsonProcessingException e){
 			throw new IllegalStateException("Redis 메시지 직렬화 실패: " + destination, e);
 		}

@@ -13,12 +13,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.example.expert.domain.chat.common.ChatStompConstants;
 import org.example.expert.domain.chat.common.ChatSenderArgumentResolver;
 import org.example.expert.domain.chat.service.ChatMessageService;
 import org.example.expert.domain.user.enums.UserRole;
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
-import org.example.expert.global.interceptor.StompAuthInterceptor;
 import org.example.expert.global.security.AuthUser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -117,7 +117,7 @@ class ChatControllerTest {
 		SimpMessageHeaderAccessor accessor = SimpMessageHeaderAccessor.create();
 		accessor.setDestination(destination);
 		accessor.setSessionId("session");
-		accessor.setSessionAttributes(new HashMap<>(Map.of(StompAuthInterceptor.ALIAS_ATTRIBUTE, "익명-1234")));
+		accessor.setSessionAttributes(new HashMap<>(Map.of(ChatStompConstants.ALIAS_ATTRIBUTE, "익명-1234")));
 		accessor.setUser(UsernamePasswordAuthenticationToken.authenticated(authUser, null, List.of()));
 
 		messageHandler.handleMessage(MessageBuilder.createMessage(

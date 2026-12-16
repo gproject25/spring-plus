@@ -18,8 +18,9 @@ public class User extends Timestamped {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+	@Column(length = 255)
 	private String nickname;
-    @Column(unique = true)
+    @Column(unique = true, length = 255)
     private String email;
     private String password;
     @Enumerated(EnumType.STRING)

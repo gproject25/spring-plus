@@ -15,6 +15,7 @@ public class Comment extends Timestamped {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(length = 1000)
     private String contents;
 
     @ManyToOne(fetch = FetchType.LAZY)
