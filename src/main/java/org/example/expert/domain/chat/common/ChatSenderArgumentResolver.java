@@ -5,7 +5,6 @@ import java.util.Map;
 
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
-import org.example.expert.global.interceptor.StompAuthInterceptor;
 import org.example.expert.global.security.AuthUser;
 import org.springframework.core.MethodParameter;
 import org.springframework.messaging.Message;
@@ -32,7 +31,7 @@ public class ChatSenderArgumentResolver implements HandlerMethodArgumentResolver
 			throw new BusinessException(ErrorCode.TOKEN_REQUIRED);
 		}
 
-		String alias = (String) attributes.get(StompAuthInterceptor.ALIAS_ATTRIBUTE);
+		String alias = (String) attributes.get(ChatPrefix.ALIAS_ATTRIBUTE);
 		return new ChatSender(authUser, alias);
 	}
 }

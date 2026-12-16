@@ -2,9 +2,9 @@ package org.example.expert.global.config.redis;
 
 import java.nio.charset.StandardCharsets;
 
+import org.example.expert.domain.chat.common.ChatPrefix;
 import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.connection.MessageListener;
-import org.springframework.lang.Nullable;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 
@@ -27,7 +27,7 @@ public class ChatRedisSubscriber implements MessageListener {
 	@Override
 	public void onMessage(Message message, byte[] pattern) {
 		String channel = new String(message.getChannel(), StandardCharsets.UTF_8);
-		String destination = channel.substring(ChatRedisPublisher.CHANNEL_PREFIX.length());
+		String destination = channel.substring(ChatPrefix.CHANNEL_PREFIX.length());
 
 		try {
 			JsonNode payload = objectMapper.readTree(message.getBody());

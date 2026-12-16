@@ -1,6 +1,6 @@
 package org.example.expert.domain.chat.event;
 
-import org.example.expert.domain.chat.common.ChatDestinations;
+import org.example.expert.domain.chat.common.ChatPrefix;
 import org.example.expert.global.config.redis.ChatRedisPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -17,6 +17,6 @@ public class ChatMessageEventListener {
 
 	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
 	public void onMessageSent(ChatMessageSentEvent event) {
-		redisPublisher.publish(ChatDestinations.messages(event.message().getRoomId()), event.message());
+		redisPublisher.publish(ChatPrefix.messages(event.message().getRoomId()), event.message());
 	}
 }

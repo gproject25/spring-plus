@@ -1,6 +1,6 @@
 package org.example.expert.domain.chat.service;
 
-import org.example.expert.domain.chat.common.ChatDestinations;
+import org.example.expert.domain.chat.common.ChatPrefix;
 import org.example.expert.domain.chat.common.ChatSender;
 import org.example.expert.domain.chat.dto.request.ChatMessageRequest;
 import org.example.expert.domain.chat.dto.request.TypingRequest;
@@ -50,7 +50,7 @@ public class ChatMessageService {
 
 	public void sendTyping(ChatSender sender, TypingRequest request) {
 		redisPublisher.publish(
-			ChatDestinations.typing(request.getRoomId()),
+			ChatPrefix.typing(request.getRoomId()),
 			new TypingResponse(request.getRoomId(), sender.getAlias(), request.isTyping()));
 	}
 }
