@@ -46,8 +46,18 @@ Todo 관리 API 에 인증·검색·실시간 채팅·대용량 데이터 처리
 
 ## 실시간 체팅 구조
 
-![img.png](docs/images/WebSocketStructure.png)
+![WS구조.png](docs/images/WS구조.png)
 
+1. **CONNECT:** 클라이언트가 `/ws` 로 연결하면서 STOMP `CONNECT` 프레임의 `Authorization` 헤더로 JWT 를 보냅니다.
+`StompAuthInterceptor` 요청을 가로채서 토큰을 검증하고, 연결마다 익명 닉네임(예: `익명-3154`)을 부여합니다.
+2. **구독:** 클라이언트가 채팅방 주소 `/sub/chat/{roomId}` 를 구독하면, 각 서버의 SimpleBroker 가 자신에게 연결된 구독자를 기억하게 됩니다.
+3. **메시지 전송:** 클라이언트 A 가 `/pub/chat.send` 로 메시지를 보내면 `ChatController` 가 받아 `ChatMessageService` 로 전달합니다.
+4. **저장 후 이벤트 발생:** 메시지를 DB 에 저장하고, 트랜잭션이 커밋된 후에만 `ChatMessageEventListener` 가 실행됩니다.
+즉, 저장에 실패하면 아무에게도 전송되지 않습니다.
+5. **Redis 로 발행:** `ChatRedisPublisher` 가 메시지를 Redis 채널 `stomp:/sub/chat/{roomId}` 로 발행합니다.
+6. **모든 서버로 전달:** Redis 가 이 채널을 구독 중인 모든 서버의 `ChatRedisSubscriber` 에게 메시지를 전달합니다.
+7. **Broker 로 전달:** 각 서버의 `ChatRedisSubscriber` 가 메시지를 자신의 SimpleBroker 로 전달합니다 (`convertAndSend`).
+8. **메시지 도착:** SimpleBroker 가 `/sub/chat/{roomId}` 를 구독 중인 클라이언트에게 메시지를 보내며. 클라이언트 A 와 B 가 서로 다른 서버에 연결되어 있어도 같은 메시지를 받습니다.
 ---
 
 ## 대용량 데이터 처리

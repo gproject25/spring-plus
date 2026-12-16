@@ -35,7 +35,7 @@ public class ChatRedisSubscriber implements MessageListener {
 			// 구독자에게 메시지 전송
 			messagingTemplate.convertAndSend(destination, payload);
 		} catch (Exception e) {
-			log.error("Redis → STOMP 전달 실패. channel={}", channel, e);
+			log.error("Redis -> STOMP 전달 실패. channel={}", channel, e);
 		}
 	}
 }
