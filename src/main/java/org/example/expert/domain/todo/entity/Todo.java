@@ -14,7 +14,13 @@ import java.util.List;
 @Getter
 @Entity
 @NoArgsConstructor
-@Table(name = "todos")
+@Table(
+	name = "todos",
+	indexes = {
+		@Index(name = "idx_todos_weather_modified_at", columnList = "weather, modified_at"),
+		@Index(name = "idx_todos_created_at", columnList = "created_at")
+	}
+)
 public class Todo extends Timestamped {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

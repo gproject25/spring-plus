@@ -1,4 +1,4 @@
-package org.example.expert.domain.user;
+package org.example.expert.domain.bulktest;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;

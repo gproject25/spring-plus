@@ -105,28 +105,13 @@ messagingTemplate.convertAndSend(destination, payload);
 
 **진행 과정 및 상세 설명은 노션 참고:** [대용량 데이터 처리](https://bolder-shrimp-6f4.notion.site/437df7a8441c803abd27dd0cd2e21c11)
 
-### 요약:
+**요약:**
 
-- **데이터 생성** (100만 유저): generateUsers() 테스트 코드
-      성능 실험용 DB(`nbcam_perf`)와 `perf` 프로필을 분리해 개발 DB(`ddl-auto: create`)에 영향이 없도록 설정
-    ![generateUsers.png](docs/images/generateUsers.png)
-
-- **조회 속도 개선**
-
-| 단계 | 개선 내용                                  | 평균 응답 시간 | 비고                                               |
-| --- |----------------------------------------| --- |--------------------------------------------------|
-| 0 | 기존 방식                                  | 769ms | `EXPLAIN type: ALL`, 약 99만 행 스캔 (데이터 + count 2회) |
-| 1 | `nickname` 인덱스                         | 9ms | `type: ref`, 1행 (P95 13ms)                       |
-| 2 | count 쿼리 생략 (`PageableExecutionUtils`) | 7ms | 결과가 페이지 크기보다 적으면 count 미실행                       |
-| 3 | Redis 캐시 (Cache-Aside, TTL 10분)        | 7ms | 캐시 적중 시 DB 조회 X                                  |
-
-가장 큰 성능 개선은 인덱스 적용을 통해 이루어졌으며, 평균 응답 시간이 769ms에서 9ms로 크게 단축되었습니다. 이후 캐시를 적용하여 반복 검색 시 DB에 접근하지 않도록 개선했고, 응답 시간을 7ms까지 줄일 수 있었습니다.
-
-count 쿼리 생략 경우에는 캐시가 없는 첫 요청(Cache Miss)에서만 효과가 있습니다. 따라서 이번 측정에서는 캐시 적중률이 100%였기 때문에 추가적인 성능 개선 효과는 거의 나타나지 않았습니다.
-
-![performanceGraph.png](docs/images/performanceGraph.png)
-
-    그래프의 첫 구간이 높은 것은 워밍업 때문이며, 이후에는 모든 단계가 안정적으로 유지됨
+| 검색 | 데이터 | 주요 개선 | 평균 응답 시간                        | 상세 문서 |
+| --- | --- | --- |---------------------------------| --- |
+| 유저 검색 (`GET /users`) | 유저 100만 | `nickname` 인덱스, Redis 캐시, count 생략 | 769ms → 7ms                    | [유저 검색 성능 개선](docs/user-search-performance.md) |
+| 할 일 검색 (`GET /todos`) | 할 일 100만 | count 생략, `(weather, modified_at)` 복합 인덱스 | 565ms → 327ms<br>726ms → 308ms | [할 일 검색 성능 개선](docs/SearchTodos.md) |
+| 할 일 통계 검색 (`GET /todos/stat`) | 할 일 100만 | count 생략, `created_at` 인덱스 | 497ms → 259ms<br>373ms → 26ms  | [할 일 통계 검색 성능 개선](docs/SearchTodosStats.md) 
 
 ---
 
