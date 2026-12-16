@@ -17,7 +17,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"email\" : \"user@user.com\",\r\n    \"nickname\" : \"사용자1\",\r\n    \"password\" : \"User1234@\",\r\n    \"userRole\" : \"USER\"\r\n}",
+              "raw": "{\r\n    \"email\" : \"user@user.com\",\r\n    \"nickname\" : \"사용자1\",\r\n    \"password\" : \"User1234@\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -747,6 +747,49 @@
       "name": "BulkTest",
       "item": [
         {
+          "name": "Signin (Bulk Test)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const token = pm.response.json().bearerToken.replace(\"Bearer \", \"\");",
+                  "const payload = token.split(\".\")[1].replace(/-/g, \"+\").replace(/_/g, \"/\");",
+                  "pm.environment.set(\"token\", token);",
+                  "pm.environment.set(\"bulkNickname\", JSON.parse(atob(payload)).nickname);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\" : \"user499999@bulk.test\",\r\n    \"password\" : \"User1234@\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Search Users (Bulk Test)",
           "event": [
             {
@@ -776,7 +819,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/users?nickname=User17fbe238499999",
+              "raw": "{{baseUrl}}/users?nickname={{bulkNickname}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -786,7 +829,7 @@
               "query": [
                 {
                   "key": "nickname",
-                  "value": "User17fbe238499999"
+                  "value": "{{bulkNickname}}"
                 }
               ]
             }

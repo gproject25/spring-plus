@@ -36,7 +36,6 @@ public class AuthService {
 
         String encodedPassword = passwordEncoder.encode(signupRequest.getPassword());
 
-
         User newUser = new User(
 				signupRequest.getNickname(),
                 signupRequest.getEmail(),
@@ -46,7 +45,7 @@ public class AuthService {
         User savedUser = userRepository.save(newUser);
 		userCacheService.clearUserCache(signupRequest.getNickname());
 
-        String bearerToken = jwtUtil.createToken(savedUser.getId(), savedUser.getNickname(), savedUser.getEmail(), userRole);
+        String bearerToken = jwtUtil.createToken(savedUser.getId(), savedUser.getNickname(), savedUser.getEmail(), UserRole.USER);
 
         return new SignupResponse(bearerToken);
     }
