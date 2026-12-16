@@ -2,6 +2,12 @@
 
 Todo 관리 API 에 인증·검색·실시간 채팅·대용량 데이터 처리를 더한 Spring Boot 프로젝트.
 
+🖊️ 프로젝트 기록: [Velog](https://velog.io/@juhan913/posts)
+
+📮 Collection: [Postman Collection](./docs/collections/README.md)
+
+📈 대용량 데이터 정리: [Notion](https://bolder-shrimp-6f4.notion.site/437df7a8441c803abd27dd0cd2e21c11)
+
 ---
 
 ## 목차
