@@ -6,7 +6,7 @@ import org.example.expert.domain.user.event.UserSignedUpEvent;
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
 import org.example.expert.global.security.jwt.JwtUtil;
-import org.example.expert.global.security.PasswordEncoder;
+import org.example.expert.global.security.password.PasswordEncoder;
 import org.example.expert.domain.auth.dto.request.SigninRequest;
 import org.example.expert.domain.auth.dto.request.SignupRequest;
 import org.example.expert.domain.auth.dto.response.SigninResponse;

@@ -18,6 +18,7 @@ import org.example.expert.domain.user.entity.User;
 import org.example.expert.global.exception.BusinessException;
 import org.example.expert.global.exception.ErrorCode;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -28,7 +29,8 @@ public class TodoService {
     private final TodoRepository todoRepository;
     private final WeatherClient weatherClient;
 
-	@Transactional
+	// 날씨 API 응답을 기다리는 동안 DB 커넥션을 점유하지 않도록 트랜잭션 없이 실행
+	@Transactional(propagation = Propagation.NOT_SUPPORTED)
     public TodoSaveResponse saveTodo(AuthUser authUser, TodoSaveRequest todoSaveRequest) {
         User user = User.fromAuthUser(authUser);
 
