@@ -424,6 +424,10 @@
             <div><div class="label">닉네임</div><input id="suNickname" required></div>
             <div><div class="label">이메일</div><input id="suEmail" type="email" autocomplete="username" required></div>
             <div><div class="label">비밀번호</div><input id="suPassword" type="password" autocomplete="new-password" required></div>
+            <div>
+                <div class="label">권한</div>
+                <select id="suRole"><option value="USER">USER</option><option value="ADMIN">ADMIN</option></select>
+            </div>
             <button class="btn-primary full" type="submit">가입하고 시작하기</button>
         </form>
     </div>
@@ -676,6 +680,12 @@
     let stompClient = null;
     let chatRoomId = null;
     let chatSubs = [];
+
+    // 이전 메시지 무한 스크롤 (커서 기반: lastMessageId)
+    const CHAT_PAGE_SIZE = 30;
+    let oldestMessageId = null;  // 화면에 있는 가장 오래된 메시지 id = 다음 요청의 커서
+    let hasMoreMessages = false;
+    let loadingOlder = false;
     let typingTimer = null, isTyping = false;
     const todoState = { page: 1 };
     const statState = { page: 1 };
@@ -817,7 +827,8 @@
             const res = await api('POST', PATHS.signup, {
                 nickname: $('suNickname').value,
                 email: $('suEmail').value,
-                password: $('suPassword').value
+                password: $('suPassword').value,
+                userRole: $('suRole').value
             });
             toast('가입 완료!', '바로 로그인했어요', 'ok');
             startSession(res.bearerToken);
@@ -1229,10 +1240,15 @@
         $('messages').innerHTML = '';
         setTypingText(null);
 
+        oldestMessageId = null;
+        hasMoreMessages = false;
+        loadingOlder = false;
+
         try {
-            const history = await api('GET', PATHS.chatMessages(room.id) + '?size=50');
+            const history = await api('GET', PATHS.chatMessages(room.id) + `?size=${CHAT_PAGE_SIZE}`);
             if (!history.length) appendSystem('첫 메시지를 남겨보세요 👋');
-            history.reverse().forEach(appendMessage);
+            updateCursor(history);
+            history.slice().reverse().forEach(appendMessage);  // 응답은 최신순 → 화면은 오래된 순
         } catch (e) { showError(e); }
 
         chatSubs.push(stompClient.subscribe(`/sub/chat/${room.id}`, msg => appendMessage(JSON.parse(msg.body))));
@@ -1279,18 +1295,61 @@
         $('typing').textContent = sender ? `${sender} 님이 입력 중...` : '';
     }
 
-    function appendMessage(m) {
-        const box = $('messages');
+    function messageEl(m) {
         const name = m.sender || '익명';
-        box.append(el('div', { class: 'msg' },
+        return el('div', { class: 'msg' },
             avatar(name),
             el('div', { class: 'bubble-wrap' },
                 el('div', { class: 'meta' }, el('b', { text: name }), formatDate(m.sentAt || m.createdAt)),
                 el('div', { class: 'bubble', text: m.content })
             )
-        ));
+        );
+    }
+
+    function appendMessage(m) {
+        const box = $('messages');
+        box.append(messageEl(m));
         box.scrollTop = box.scrollHeight;
     }
+
+    // 응답(최신순)의 마지막 원소가 가장 오래된 메시지 → 다음 커서
+    function updateCursor(page) {
+        hasMoreMessages = page.length === CHAT_PAGE_SIZE;
+        if (page.length) {
+            const last = page[page.length - 1];
+            oldestMessageId = last.id ?? last.messageId;
+        }
+    }
+
+    async function loadOlderMessages() {
+        if (!chatRoomId || !hasMoreMessages || loadingOlder || oldestMessageId == null) return;
+        loadingOlder = true;
+        const roomId = chatRoomId;
+        const box = $('messages');
+        try {
+            const page = await api('GET',
+                PATHS.chatMessages(roomId) + `?lastMessageId=${oldestMessageId}&size=${CHAT_PAGE_SIZE}`);
+            if (roomId !== chatRoomId) return;  // 로딩 중 다른 방으로 이동한 경우
+            updateCursor(page);
+
+            // 위에 끼워 넣어도 보고 있던 위치가 튀지 않도록 높이 차이만큼 보정
+            const prevHeight = box.scrollHeight;
+            const frag = document.createDocumentFragment();
+            page.slice().reverse().forEach(m => frag.append(messageEl(m)));
+            box.prepend(frag);
+            box.scrollTop += box.scrollHeight - prevHeight;
+
+            if (!hasMoreMessages) box.prepend(el('div', { class: 'system', text: '대화의 시작입니다' }));
+        } catch (e) {
+            showError(e);
+        } finally {
+            loadingOlder = false;
+        }
+    }
+
+    $('messages').addEventListener('scroll', e => {
+        if (e.target.scrollTop < 40) loadOlderMessages();
+    });
 
     function appendSystem(text, isError) {
         const box = $('messages');

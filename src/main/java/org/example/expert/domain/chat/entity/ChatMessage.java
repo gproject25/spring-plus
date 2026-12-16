@@ -9,6 +9,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -18,7 +19,10 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Getter
-@Table(name = "messages")
+@Table(
+	name = "messages",
+	indexes = @Index(name = "idx_messages_room_id_id", columnList = "chat_room_id, id")
+)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ChatMessage extends Timestamped {
 	@Id
@@ -26,7 +30,7 @@ public class ChatMessage extends Timestamped {
 	private Long id;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(nullable = false)
+	@JoinColumn(name = "chat_room_id", nullable = false)
 	private ChatRoom chatRoom;
 
 	@ManyToOne(fetch = FetchType.LAZY)
