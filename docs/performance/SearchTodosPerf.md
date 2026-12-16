@@ -13,20 +13,20 @@
 - Batch Size: 10000데이터 단위로 for loop
 - 작성자: 테스트 유저 1명 (`todo@bulk.test`, 없으면 생성 후 재사용)
 
-![img.png](docs/images/todobulktest2.png)
+![img.png](../images/todobulktest2.png)
 
 #### 2. 데이터 생성 규칙
-![img.png](docs/images/todogen.png)
+![img.png](../images/todogen.png)
 - 제목 = "할 일 " + 행 번호(n)
 - 내용 = "내용 " + 행 번호(n)
 - 날씨 = 흐림 / 맑음 / 비 / 구름 을 순서대로 반복 (날씨별 25만 건)
 
 #### 3. Stop Watch -> 생성 시간 측정
-![generateTodos.png](docs/images/generateTodos.png)
+![generateTodos.png](../images/generateTodos.png)
 
 
 #### 4. 100만 할 일 생성 확인
-![img.png](docs/images/todobulktest1.png)
+![img.png](../images/todobulktest1.png)
 
 ---
 
@@ -57,4 +57,4 @@
 
 제목 키워드 검색(`LIKE '%..%'`)은 앞에 `%` 가 붙어 인덱스를 사용할 수 없습니다. 더 개선하려면 FULLTEXT 인덱스(ngram)나 검색 엔진이 필요하므로, 이번에는 count 생략까지만 적용했습니다.
 
-![img.png](docs/images/todosearchgraph.png)
+![img.png](../images/todosearchgraph.png)

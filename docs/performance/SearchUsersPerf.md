@@ -12,17 +12,17 @@
 - Total User: 100만 User
 - Batch Size: 10000데이터 단위로 for loop
 
-![img_1.png](docs/images/userbulktest2.png)
+![img_1.png](../images/userbulktest2.png)
 
 #### 2. 닉네임 랜덤 생성 규칙
-![img.png](docs/images/nicknamegen.png)
+![img.png](../images/nicknamegen.png)
 닉네임 = "User" + UUID 앞 8자리 + 행 번호(n)
 
 #### 3. Stop Watch -> 생성 시간 측정
-![generateUsers.png](docs/images/generateUsers.png)
+![generateUsers.png](../images/generateUsers.png)
 
 #### 4. 100만 유저 생성 확인
-![img.png](docs/images/userbulktest1.png)
+![img.png](../images/userbulktest1.png)
 
 
 ---
@@ -40,6 +40,6 @@
 
 count 쿼리 생략 경우에는 캐시가 없는 첫 요청(Cache Miss)에서만 효과가 있습니다. 따라서 이번 측정에서는 캐시 적중률이 100%였기 때문에 추가적인 성능 개선 효과는 거의 나타나지 않았습니다.
 
-![performanceGraph.png](docs/images/performanceGraph.png)
+![performanceGraph.png](../images/performanceGraph.png)
 
     그래프의 첫 구간이 높은 것은 워밍업 때문이며, 이후에는 모든 단계가 안정적으로 유지됨

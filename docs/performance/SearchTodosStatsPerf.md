@@ -8,7 +8,7 @@
 - 생성일(`created_at`)은 최근 1년에 고르게 분산 -> 1개월 기간 검색 시 약 8만 3천 건
 - 담당자/댓글 데이터는 생성하지 않아, 담당자 수/댓글 수는 모두 0 으로 조회됨
 
-![img.png](docs/images/gettodospages.png)
+![img.png](../images/gettodospages.png)
 
 ---
 
@@ -41,6 +41,6 @@
 )
 ```
 
-![searchTodosStats-timeline.png](docs/images/searchTodosStats-timeline.png)
+![searchTodosStats-timeline.png](../images/searchTodosStats-timeline.png)
 
 
