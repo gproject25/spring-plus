@@ -107,11 +107,11 @@ messagingTemplate.convertAndSend(destination, payload);
 
 **요약:**
 
-| 검색 | 데이터 | 주요 개선 | 평균 응답 시간                        | 상세 문서 |
-| --- | --- | --- |---------------------------------| --- |
-| 유저 검색 (`GET /users`) | 유저 100만 | `nickname` 인덱스, Redis 캐시, count 생략 | 769ms → 7ms                    | [유저 검색 성능 개선](docs/user-search-performance.md) |
-| 할 일 검색 (`GET /todos`) | 할 일 100만 | count 생략, `(weather, modified_at)` 복합 인덱스 | 565ms → 327ms<br>726ms → 308ms | [할 일 검색 성능 개선](docs/SearchTodos.md) |
-| 할 일 통계 검색 (`GET /todos/stat`) | 할 일 100만 | count 생략, `created_at` 인덱스 | 497ms → 259ms<br>373ms → 26ms  | [할 일 통계 검색 성능 개선](docs/SearchTodosStats.md) 
+| 검색 | 데이터 | 주요 개선 | 평균 응답 시간                        | 상세 문서                                                       |
+| --- | --- | --- |---------------------------------|-------------------------------------------------------------|
+| 유저 검색 (`GET /users`) | 유저 100만 | `nickname` 인덱스, Redis 캐시, count 생략 | 769ms → 7ms                    | [유저 검색 성능 개선](docs/performance/SearchUsersPerf.md)          |
+| 할 일 검색 (`GET /todos`) | 할 일 100만 | count 생략, `(weather, modified_at)` 복합 인덱스 | 565ms → 327ms<br>726ms → 308ms | [할 일 검색 성능 개선](docs/performance/SearchTodosPerf.md)         |
+| 할 일 통계 검색 (`GET /todos/stat`) | 할 일 100만 | count 생략, `created_at` 인덱스 | 497ms → 259ms<br>373ms → 26ms  | [할 일 통계 검색 성능 개선](docs/performance/SearchTodosStatsPerf.md) 
 
 ---
 
