@@ -16,8 +16,8 @@ import org.example.expert.domain.todo.dto.response.TodoResponse;
 import org.example.expert.domain.todo.dto.response.TodoSimpleStatResponse;
 import org.example.expert.domain.todo.entity.Todo;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.support.PageableExecutionUtils;
 
 import com.querydsl.core.Tuple;
 import com.querydsl.core.types.Expression;
@@ -26,6 +26,7 @@ import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.ComparableExpressionBase;
+import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 
 import lombok.RequiredArgsConstructor;
@@ -75,14 +76,13 @@ public class TodoCustomRepositoryImpl implements TodoCustomRepository{
 			.fetch();
 
 		// 3. 총 갯수 계산하기
-		Long total = jpaQueryFactory
+		JPAQuery<Long> countQuery = jpaQueryFactory
 			.select(todo.count())
 			.from(todo)
-			.where(conditions)
-			.fetchOne();
+			.where(conditions);
 
 		// 4. 페이징 반환
-		return new PageImpl<>(result, pageable, total == null ? 0 : total);
+		return PageableExecutionUtils.getPage(result, pageable, countQuery::fetchOne);
 	}
 
 	// 총 3개 Query 발생
@@ -134,13 +134,12 @@ public class TodoCustomRepositoryImpl implements TodoCustomRepository{
 			.toList();
 
 		// 5. 총 갯수 계산하기
-		Long total = jpaQueryFactory
+		JPAQuery<Long> countQuery = jpaQueryFactory
 			.select(todo.count())
 			.from(todo)
-			.where(conditions)
-			.fetchOne();
+			.where(conditions);
 
-		return new PageImpl<>(result, pageable, total == null ? 0 : total);
+		return PageableExecutionUtils.getPage(result, pageable, countQuery::fetchOne);
 	}
 
 
