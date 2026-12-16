@@ -50,6 +50,8 @@
 담당자와 댓글을 함께 조인하면 할 일 한 건이 (담당자 수 x 댓글 수) 행으로 늘어나, 이를 묶는 비용이 서브쿼리보다 컸기 때문이라고 생각합니다.
 서브쿼리는 `todo_id` 인덱스로 빠르게 조회되므로 기존 방식을 유지했습니다
 
+---
+
 ![searchTodosStats-timeline.png](../images/searchTodosStats-timeline.png)
 
 
