@@ -1,14 +1,15 @@
 # Postman Collections
 
-| 파일 | 버전                     |
-|------|------------------------|
-| `Spring-Plus.postman_collection_3.json` | **(Latest)** Version.3 |
-| `Spring-Plus.postman_collection_2.json` | Version.2 |
+| 파일                                      | 버전                     |
+|-----------------------------------------|------------------------|
+| `Spring-Plus.postman_collection_4.json` | **(Latest)** Version.4 |
+| `Spring-Plus.postman_collection_3.json` | Version.3              |
+| `Spring-Plus.postman_collection_2.json` | Version.2              |
 | `Spring-Plus.postman_collection_1.json` | Version.1              |
 
 ## 사용 방법
 
-1. Postman -> **Import** -> `Spring-Plus.postman_collection_3.json` 선택
+1. Postman -> **Import** -> `Spring-Plus.postman_collection_*.json (Latest)` 선택
 2. Environment 를 만들고 아래 변수를 추가한 뒤 선택합니다
 
    | 변수 | 값 |
